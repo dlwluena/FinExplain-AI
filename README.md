@@ -9,6 +9,8 @@ Compare two loan scenarios and see which inputs account for the difference in th
   <img src="docs/studio.png" alt="A 24-month loan with a 46% Class 2 estimate, the term sensitivity curve and five SHAP contributions.">
 </picture>
 
+Open **Help & Guide** ( **?** on mobile) to replay the introduction. In **Risk Calculator**, choose a sample or edit any field to create a custom scenario. The three examples illustrate relative model scores. Select an **i** button for a definition.
+
 ## What changes with a longer term?
 
 In the [demo](https://dlwluena.github.io/FinExplain-AI/), select **Pin for comparison** and move the term from 24 to 72 months. Keep the loan amount at 3,500 DM and leave the other inputs unchanged.
@@ -66,7 +68,7 @@ The model underestimated the Class 2 share in the younger group and overestimate
 
 [Downloadable audit data](docs/report.json) · [Evaluation code](finexplain/report.py) · [Model and feature pipeline](finexplain/model.py)
 
-## Ask the guide
+## AI Assistant
 
 [View the guide](docs/guide.png)
 
@@ -104,7 +106,7 @@ bash setup.sh
 bash run.sh
 ```
 
-Open [Scenario studio](http://127.0.0.1:8000), [Streamlit](http://127.0.0.1:8501) or [FastAPI docs](http://127.0.0.1:8000/docs). Use Ctrl+C to stop the local services. On subsequent runs, start with `bash run.sh`.
+Open [Risk Calculator](http://127.0.0.1:8000), [Streamlit](http://127.0.0.1:8501) or [FastAPI docs](http://127.0.0.1:8000/docs). Use Ctrl+C to stop the local services. On subsequent runs, start with `bash run.sh`.
 
 <details>
 <summary><strong>Docker · CPU image</strong></summary>
@@ -128,7 +130,7 @@ The Python pipeline uses scikit-learn for preprocessing and prediction, SHAP for
 ```mermaid
 flowchart LR
     UI[Streamlit] --> API[FastAPI]
-    Studio[Scenario studio] --> API
+    Studio[Risk Calculator] --> API
     X --> Snapshot[Linear SHAP snapshot]
     Snapshot --> Browser[Offline studio]
     Browser --> PDF[PDF report]

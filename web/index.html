@@ -91,16 +91,39 @@ nav button:focus-visible,button:focus-visible{outline:3px solid #27ac94;outline-
 #ask{flex-wrap:wrap}#ask input{width:100%;font-size:16px}#ask button{width:100%}
 nav{scrollbar-width:thin}nav button{padding:8px;font-size:13px;gap:6px}.brand{font-size:18px}aside>button{font-size:12px}
 }
+aside{overflow-y:auto}
+#help{background:none;color:#b3c4d8;border:none;padding:0 0 16px}
+#mobileHelp{display:none}
+@media(max-width:1100px){#mobileHelp{display:inline-flex;white-space:nowrap;margin-left:10px;color:#89f5d6;background:none;border:none;padding:6px}}
+dialog{width:min(440px,92vw);padding:26px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--text)}
+dialog::backdrop{background:#07172bb0}
+dialog ol{padding-left:22px;margin:22px 0}
+dialog li{padding-left:6px;margin:14px 0}
+dialog li::marker{font-weight:700;color:var(--green)}
+dialog form{display:flex;flex-wrap:wrap;gap:10px}
+button.info{width:21px!important;height:21px;padding:0;margin:0 0 0 4px;border-radius:50%;font:italic bold 14px Georgia;color:var(--green);background:var(--tint);vertical-align:middle}
+#hint{position:fixed;z-index:10;background:#0b1b30;color:white;border:1px solid #486078;border-radius:9px;padding:10px 13px;width:min(260px,90vw);font-size:13px;pointer-events:none}
 </style></head>
 <body>
+<dialog id="welcome" aria-labelledby="intro">
+<h2 id="intro">Welcome to FinExplain AI</h2>
+<ol>
+<li>Choose an example or enter your own loan details in <b>Risk Calculator</b>.</li>
+<li>Change the duration and watch the Class 2 estimate update.</li>
+<li>Check <b>Feature contributions</b> to see which inputs raise or lower the estimate.</li>
+<li>Select <b>Pin for comparison</b> to try another term, or <b>Download PDF</b> to save your results.</li>
+</ol>
+<form method="dialog"><button class="primary" value="start">Start Exploring</button><button value="skip">Skip Tutorial</button></form>
+</dialog>
+<div id="hint" role="tooltip" hidden></div>
 <aside>
-<div class="brand"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5ae8c2"/><path d="M9 27V10h19M9 18h14M17 27l10-10" fill="none" stroke="#10243b" stroke-width="3.5"/></svg><div>FinExplain <span>AI</span></div></div>
+<div class="brand"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5ae8c2"/><path d="M9 27V10h19M9 18h14M17 27l10-10" fill="none" stroke="#10243b" stroke-width="3.5"/></svg><div>FinExplain <span>AI</span></div><button id="mobileHelp" aria-label="Help &amp; Guide">?</button></div>
 <div><div class="eyebrow">Workspace</div><nav id="nav"></nav></div>
-<div class="bottom"><span class="dot"></span><span id="mode"></span><br><br>UCI German Credit<br>1,000 historical records</div>
+<div class="bottom"><button id="help">Help &amp; Guide</button><br><span class="dot"></span><span id="mode"></span><br><br>UCI German Credit<br>1,000 historical records</div>
 <button id="theme"></button>
 </aside>
 <main>
-<header><div><h1 id="title">Scenario studio</h1><p id="subtitle"></p></div><button id="pdf" class="primary">Download PDF</button></header>
+<header><div><h1 id="title">Risk Calculator</h1><p id="subtitle"></p></div><button id="pdf" class="primary">Download PDF</button></header>
 <div class="grid">
 <div class="stack">
 <section id="hero" class="hero card" aria-live="polite"></section>
@@ -115,6 +138,13 @@ nav{scrollbar-width:thin}nav button{padding:8px;font-size:13px;gap:6px}.brand{fo
 </div>
 <section class="inputs card">
 <div class="row"><h2>Loan details</h2><button class="plain" id="reset">Reset</button></div>
+<label for="example">Scenario</label>
+<select id="example">
+<option value="lower">Lower Risk Example</option>
+<option value="moderate">Moderate Risk Example</option>
+<option value="higher">Higher Risk Example</option>
+<option value="custom">Custom Scenario</option>
+</select>
 <form id="inputs">
 <label for="amount">Credit amount (DM)</label><input id="amount" type="number" min="250" max="18424" value="3500" required>
 <label for="months">Duration <output id="term"></output></label><input id="months" type="range" min="4" max="72" value="24">
@@ -124,7 +154,7 @@ nav{scrollbar-width:thin}nav button{padding:8px;font-size:13px;gap:6px}.brand{fo
 <label for="savings">Savings</label><select id="savings"></select>
 </form>
 <button id="pin" class="space">Pin for comparison</button>
-<div class="note"><b>Reading the score</b><p class="legend">Class 1 · Good credit<br>Class 2 · Bad credit</p><p class="legend">The estimate refers to historical labels. It does not establish the probability of default.</p></div>
+<div class="note"><b>Reading the score</b><p class="legend">Class 1 · Good credit<br>Class 2 · Bad credit<button type="button" class="info" data-info="class2" aria-label="Explain Class 2">i</button></p><p class="legend">The estimate refers to historical labels. It does not establish the probability of default.</p></div>
 </section>
 </div>
 <footer>Educational use only · No lending decisions · DM denotes Deutsche Mark · <span id="version"></span></footer>
@@ -138,7 +168,7 @@ const defaults={amount:3500,months:24,credits:1,checking:'A12',savings:'A61'};
 let active=0,current={...defaults},pinned=null,response=null;
 const paths=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M3 5h7v14H3zM14 5h7v14h-7z','M3 20V9m6 11V4m6 16v-7m6 7V6','M3 12l5 5L21 4M3 22h18','M4 4h16v13H9l-5 4zM8 9h8M8 13h5','M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5','M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z'];
 const icon=n=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+paths[n]+'"/></svg>';
-const views=['Scenario studio','Compare loans','Data profile','Model audit','Ask the guide'];
+const views=['Risk Calculator','Compare Scenarios','Dataset Explorer','Model Performance','AI Assistant'];
 const subtitles=['Explore how loan terms shape the model estimate.','Compare two sets of inputs and their model effects.','Explore the historical sample behind the estimates.','Evaluate performance across models and groups.','Check the calculated effects before interpreting them.'];
 $('nav').innerHTML=views.map((v,i)=>'<button>'+icon(i)+v+'</button>').join('');
 [...$('nav').children].forEach((b,i)=>b.onclick=()=>navigate(i));
@@ -148,7 +178,13 @@ $('pdf').innerHTML=icon(5)+'Download PDF';
 function theme(dark){document.documentElement.classList.toggle('dark',dark);$('theme').innerHTML=icon(6)+(dark?'Light mode':'Dark mode')}
 theme(false);$('theme').onclick=()=>theme(!document.documentElement.classList.contains('dark'));
 for(const [key,items] of Object.entries(data.labels))for(const [v,label] of Object.entries(items))$(key).add(new Option(label,v));
-function load(c){current={...c};for(const k in c)$(k).value=c[k];response=null;render()}
+const examples={lower:{...defaults,months:12,checking:'A13',savings:'A64'},moderate:defaults,higher:{...defaults,months:72}};
+$('example').onchange=e=>{
+ const key=e.target.value;
+ if(key==='custom')$('amount').focus();
+ else load(examples[key],key);
+};
+function load(c,key='custom'){$('example').value=key;current={...c};for(const k in c)$(k).value=c[k];response=null;render()}
 function predict(c){
  const fx={};let logit=data.base;
  for(const [key,map] of Object.entries(data.effects)){
@@ -182,9 +218,9 @@ $('plot').onpointermove=e=>{const m=position(e);$('hover').textContent=m+' month
 $('plot').onclick=e=>load({...current,months:position(e)});
 $('long').onclick=()=>load({...current,months:current.months===72?24:72});
 $('inputs').onsubmit=e=>e.preventDefault();
-$('inputs').oninput=()=>{const valid=$('inputs').checkValidity();$('pdf').disabled=$('pin').disabled=!valid;if(!valid){$('amount').reportValidity();return}
+$('inputs').oninput=()=>{$('example').value='custom';const valid=$('inputs').checkValidity();$('pdf').disabled=$('pin').disabled=!valid;if(!valid){$('amount').reportValidity();return}
  const c={};for(const k in defaults)c[k]=typeof defaults[k]==='number'?Number($(k).value):$(k).value;load(c)};
-$('reset').onclick=()=>{pinned=null;load(defaults)};
+$('reset').onclick=()=>{pinned=null;load(defaults,'moderate')};
 $('pin').onclick=()=>{pinned={...current};navigate(1)};
 function navigate(i){
  active=i;render();window.scrollTo(0,0);
@@ -202,10 +238,10 @@ function render(){
  $('term').textContent=current.months+' months';
  const {score,fx,rank}=predict(current),top=rank[0],d=$('details');
  $('hero').hidden=active!==0;
- $('hero').innerHTML='<div class="ring" style="--score:'+pct(score)+'"><div><b>'+pct(score)+'</b><small>Class 2</small></div></div><div><div class="eyebrow">Model estimate</div><h2>'+names[top]+' has the largest effect</h2><p>Its contribution of '+sign(fx[top])+' log-odds '+(fx[top]>0?'raises':'lowers')+' the estimate relative to the model baseline.</p><div class="space"><small>Class 1  ·  '+pct(1-score)+' &nbsp; / &nbsp; Class 2  ·  '+pct(score)+'</small></div></div>';
+ $('hero').innerHTML='<div class="ring" style="--score:'+pct(score)+'"><div><b>'+pct(score)+'</b><small>Class 2</small></div></div><div><div class="eyebrow">Model estimate</div><h2>What does this mean?</h2><p>The model estimates a '+pct(score)+' chance of the historical Class 2 label (bad credit), not a real-world default rate. '+names[top]+' has the largest effect and '+(fx[top]>0?'raises':'lowers')+' the estimate relative to the model baseline.</p><div class="space"><small>Class 1  ·  '+pct(1-score)+' &nbsp; / &nbsp; Class 2  ·  '+pct(score)+'</small></div></div>';
  $('curve').hidden=active!==0;$('drivers').hidden=active!==0;d.hidden=active===0;d.innerHTML='';
  if(active===0){
-  plot();$('drivers').innerHTML='<div class="row"><h2>Feature contributions</h2><small>SHAP · log-odds</small></div><div class="legend"><b style="color:var(--hot)">+ Raises</b> &nbsp; <b style="color:var(--green)">− Lowers</b> &nbsp; · &nbsp; Baseline '+sign(data.base)+'</div>'+factors(fx,rank)
+  plot();$('drivers').innerHTML='<div class="row"><h2>Feature contributions</h2><small>SHAP · log-odds'+info('shap')+'</small></div><div class="legend"><b style="color:var(--hot)">+ Raises</b> &nbsp; <b style="color:var(--green)">− Lowers</b> &nbsp; · &nbsp; Baseline '+sign(data.base)+'</div>'+factors(fx,rank)
  }
  if(active===1) comparison(d,score,fx);
  if(active===2) profile(d);
@@ -249,7 +285,7 @@ function groupName(k,label){
 function profile(d){
  const e=r.eda,avg=e.bad/e.records;
  d.innerHTML='<div class="card"><div class="stats">'+stat('Records',e.records.toLocaleString('en-US'),'UCI German Credit')+stat('Median loan',e.median_amount.toLocaleString('en-US')+' DM','Historical currency')+stat('Class 2 share',pct(avg),'Full dataset')+'</div>'+
- '<div class="splitbar"><i style="width:'+pct(1-avg)+'"></i></div><div class="row"><small>Class 1 · Good credit ('+(e.records-e.bad)+')</small><small>Class 2 · Bad credit ('+e.bad+')</small></div></div>'+
+ '<div class="splitbar"><i style="width:'+pct(1-avg)+'"></i></div><div class="row"><small>Class 1 · Good credit ('+(e.records-e.bad)+')</small><small>Class 2 · Bad credit<button type="button" class="info" data-info="class2" aria-label="Explain Class 2">i</button> ('+e.bad+')</small></div></div>'+
  '<div class="card"><div class="row"><h2>Class 2 share by group</h2><select id="group" aria-label="Group by">'+Object.keys(names).map(k=>'<option value="'+k+'">'+names[k]+'</option>').join('')+'</select></div>'+
  '<p class="legend">The vertical line marks the dataset average of '+pct(avg)+'. Each bar shows the share within that group.</p><div id="groups" class="space"></div><p class="legend" id="groupNote"></p></div>';
  $('group').value=groupBy;
@@ -263,7 +299,7 @@ function profile(d){
 }
 function audit(d){
  const h=r.holdout,keys=Object.keys(r.importance).sort((a,b)=>r.importance[b]-r.importance[a]);
- d.innerHTML='<div class="card"><div class="row"><h2>Logistic regression</h2><span class="tag">Scenario model</span></div><div class="stats space">'+stat('ROC AUC',h.roc_auc.toFixed(3),'Higher is better')+stat('Brier score',h.brier.toFixed(3),'Lower is better')+stat('Held-out records',h.test,h.train+' training records')+'</div></div>'+
+ d.innerHTML='<div class="card"><div class="row"><h2>Logistic regression</h2><span class="tag">Scenario model</span></div><div class="stats space">'+stat('ROC AUC'+info('auc'),h.roc_auc.toFixed(3),'Higher is better')+stat('Brier score'+info('brier'),h.brier.toFixed(3),'Lower is better')+stat('Held-out records',h.test,h.train+' training records')+'</div></div>'+
  '<div class="audit-layout">'+card('Five-fold comparison','<p class="legend">Out-of-fold results for the training set.</p>'+table(['Model','AUC ↑','Brier ↓'],r.comparison.map(m=>[m.model,m.auc.toFixed(4),m.brier.toFixed(4)]))+'<p class="legend">The scenario tool uses logistic regression for its additive explanation.</p>')+
  card('Global feature importance','<p class="legend">Mean absolute SHAP · test set, log-odds</p>'+factors(r.importance,keys,true))+'</div>'+
  card('Age group diagnostics',table(['Age','Records','Observed','Mean score','Gap'],r.audit.map(a=>[a.group,a.n,pct(a.observed),pct(a.mean_score),((a.mean_score-a.observed)*100).toFixed(1)+' pp']))+'<p class="legend">Gap = mean estimate minus observed Class 2 share, in percentage points. Age is excluded from training. Small samples limit conclusions about fairness.</p>');
@@ -423,5 +459,51 @@ function makePDF(){
  return pdf+xref+'trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n'+pdf.length+'\n%%EOF\n'
 }
 $('pdf').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([makePDF()],{type:'application/pdf'}));a.download='FinExplain-'+current.months+'months.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
-load(defaults);
+const definitions={
+ amount:'The original loan amount in Deutsche Marks (DM), the historical German currency.',
+ months:'How many months the borrower has to repay the loan.',
+ credits:'Number of existing loans at this bank.',
+ checking:'Balance category for the checking account.',
+ savings:'Savings balance category in the historical dataset.',
+ example:'Lower, moderate and higher compare these three examples only. Custom keeps your current values.',
+ class2:'Class 2 means bad credit in the historical data. Class 1 means good credit.',
+ shap:'SHAP shows how each input moves the model away from its baseline. The values are in log-odds, not percentage points.',
+ auc:'How often the model ranks a Class 2 record above a Class 1 record. A score of 0.5 means chance ranking.',
+ brier:'Average squared difference between predicted probabilities and actual labels. Lower is better.'
+};
+function info(key){
+ return '<button type="button" class="info" data-info="'+key+'" aria-label="'+definitions[key]+'">i</button>';
+}
+for(const label of document.querySelectorAll('.inputs label')){
+ if(definitions[label.htmlFor])label.insertAdjacentHTML('beforeend',info(label.htmlFor));
+}
+const hint=$('hint');
+function showHint(e){
+ const el=e.target.closest('[data-info]');
+ if(!el)return;
+ hint.textContent=definitions[el.dataset.info];
+ hint.hidden=false;
+ const r=el.getBoundingClientRect();
+ hint.style.left=Math.max(8,Math.min(r.left,innerWidth-hint.offsetWidth-8))+'px';
+ hint.style.top=(r.bottom+hint.offsetHeight+8<innerHeight?r.bottom+6:r.top-hint.offsetHeight-6)+'px';
+}
+function hideHint(){hint.hidden=true}
+document.addEventListener('focusin',showHint);
+document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')showHint(e)});
+document.addEventListener('click',e=>e.target.closest('[data-info]')?showHint(e):hideHint());
+for(const event of ['pointerout','focusout'])document.addEventListener(event,e=>{if(e.target.matches('[data-info]'))hideHint()});
+window.addEventListener('scroll',hideHint,true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideHint()});
+const welcome=$('welcome'),seen='finexplain.intro.v1';
+$('help').onclick=$('mobileHelp').onclick=()=>{welcome.returnValue='';welcome.showModal()};
+welcome.onsubmit=welcome.oncancel=()=>{
+ try{localStorage.setItem(seen,'seen')}catch{}
+};
+welcome.onclose=()=>{
+ if(welcome.returnValue==='start'){navigate(0);$('example').focus()}
+};
+load(defaults,'moderate');
+let firstVisit=true;
+try{firstVisit=!localStorage.getItem(seen)}catch{}
+if(firstVisit)welcome.showModal();
 </script></body></html>
