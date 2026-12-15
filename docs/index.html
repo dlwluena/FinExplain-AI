@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinExplain AI · Credit risk studio</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f3f6f9;--paper:white;--text:#182844;--muted:#596b80;--line:#dfe6ec;--green:#007765;--tint:#e0f4ed;--hot:#b94e2c;--bar:#dc704b;--solid:#007663;color-scheme:light}
+:root.dark{--bg:#0a1422;--paper:#132237;--text:#e7eef6;--muted:#a7b9cd;--line:#293c52;--green:#5de5bc;--tint:#16403d;--hot:#ffab8b;--bar:#ee8c69;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--line);background:var(--paper);border-radius:9px;font-weight:550;padding:10px 15px}
+button:hover{filter:brightness(.94)}button:disabled{opacity:.5;cursor:wait}button.primary{color:white;background:var(--solid);border-color:transparent}
+aside{position:fixed;inset:0 auto 0 0;width:222px;background:#0b1b30;color:#fff;padding:29px 16px;display:flex;flex-direction:column;gap:30px}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:650;letter-spacing:-.8px;margin:0 9px}.brand span{color:#60e7c2}
+.logo{width:34px;height:34px}.icon{width:18px;height:18px;vertical-align:middle;flex-shrink:0}
+nav{display:grid;gap:6px}nav button,aside>button{background:none;border:none;justify-content:flex-start;color:#b3c4d8;padding:13px 15px;gap:13px;font-weight:500}
+nav button.active{color:#89f5d6;background:#143c43}nav button:hover,aside>button:hover{background:#19304b}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}
+aside .eyebrow{color:#819ab5;margin:0 14px 10px}.bottom{margin-top:auto;padding:16px 12px 0;border-top:1px solid #2a3c51;font-size:12px;color:#adc0d5}
+.dot{display:inline-block;background:#4bd9b1;width:7px;height:7px;border-radius:50%;margin-right:6px}
+main{margin-left:222px;padding:32px clamp(20px,3vw,55px);max-width:1740px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:24px}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,2.5vw,36px);letter-spacing:-1.35px;font-weight:650}h2{font-size:18px;letter-spacing:-.45px}h3{font-size:15px}p,small,footer{color:var(--muted)}small,footer{font-size:12px}footer{margin-top:24px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 306px;gap:20px;align-items:start}.stack{display:grid;gap:18px;min-width:0}
+.card{border:1px solid var(--line);background:var(--paper);padding:22px;border-radius:17px;box-shadow:0 3px 6px #11284403;min-width:0}
+.hero{background:radial-gradient(ellipse at top right,#174b50,transparent 65%),#10233c;color:white;border:none;padding:24px 26px;display:flex;align-items:center;gap:24px}
+.hero p,.hero small{color:#b8cbda}.hero .eyebrow{color:#87ebce}.hero h2{font-size:22px;margin:6px 0}.hero p{max-width:430px;font-size:13px}
+.ring{width:136px;height:136px;flex:none;display:grid;place-content:center;background:conic-gradient(#5ae8c2 var(--score),#31475d 0);border-radius:50%}
+.ring div{border-radius:50%;width:119px;height:119px;display:grid;place-content:center;text-align:center;background:#10243b}
+.ring b{font-size:32px;letter-spacing:-1.4px}.ring small{font-size:11px}
+.tag{display:inline-block;background:var(--tint);color:var(--green);font-size:12px;border-radius:6px;padding:5px 9px;font-weight:600}
+.inputs label{display:block;font-weight:550;margin:19px 0 7px;font-size:13px}.inputs output{float:right;color:var(--green);font-weight:650}
+input,select{border:1px solid var(--line);background:var(--bg);padding:10px 11px;border-radius:8px;min-width:0;width:100%}input[type=range]{accent-color:var(--solid);padding:0;margin:5px 0;cursor:pointer}
+.inputs button{width:100%}.plain{padding:0;border:0;background:none;color:var(--green);font-size:13px}
+.chart{width:100%;display:block;margin-top:10px;overflow:visible;touch-action:pan-y}.chart text{font-size:12px;fill:var(--muted)}
+.factor{display:grid;grid-template-columns:125px 1fr 62px;align-items:center;gap:12px;margin-top:14px;font-size:13px}
+.track{background:var(--bg);height:12px;border-radius:4px;position:relative}.track i{height:100%;position:absolute;border-radius:3px;min-width:1px}
+.factor b{text-align:right;font-weight:600}.legend{font-size:12px;color:var(--muted);margin-top:5px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}td,th{text-align:right;border-bottom:1px solid var(--line);padding:11px 6px}td:first-child,th:first-child{text-align:left}th{color:var(--muted);font-size:12px}tr:last-child td{border:0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}.large{font-size:30px;letter-spacing:-1px;font-weight:650}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:var(--tint);border-radius:6px;margin-top:14px}
+[hidden]{display:none!important}a{color:var(--green)}.space{margin-top:16px}.card p+p{margin-top:10px}
+@media(max-width:1100px){aside{position:static;width:100%;padding:14px;gap:12px}main{margin:auto;padding:20px}nav{display:flex;overflow:auto}nav button{white-space:nowrap;padding:9px}aside .eyebrow,.bottom{display:none}aside>button{position:absolute;right:12px;top:10px}.grid{grid-template-columns:1fr 270px;gap:12px}}
+@media(max-width:800px){.grid,.duo{grid-template-columns:1fr}.inputs{grid-row:1}.inputs label{margin-top:10px}.hero{gap:15px}.ring{width:100px;height:100px}.ring div{width:87px;height:87px}.ring b{font-size:23px}.hero h2{font-size:18px}.factor{grid-template-columns:102px 1fr 49px;gap:6px;font-size:12px}.card{padding:15px}main{padding:14px}.hero{flex-wrap:wrap}.hero>div:last-child{flex:1;min-width:140px}td,th{padding:9px 3px;font-size:12px}.chart text{font-size:16px}header p{font-size:12px}}
+</style></head>
+<body>
+<aside>
+<div class="brand"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5ae8c2"/><path d="M9 27V10h19M9 18h14M17 27l10-10" fill="none" stroke="#10243b" stroke-width="3.5"/></svg><div>FinExplain <span>AI</span></div></div>
+<div><div class="eyebrow">Workspace</div><nav id="nav"></nav></div>
+<div class="bottom"><span class="dot"></span><span id="mode"></span><br><br>UCI German Credit<br>1,000 historical records</div>
+<button id="theme"></button>
+</aside>
+<main>
+<header><div><h1 id="title">Scenario studio</h1><p id="subtitle"></p></div><button id="pdf" class="primary">Download PDF</button></header>
+<div class="grid">
+<div class="stack">
+<section id="hero" class="hero card" aria-live="polite"></section>
+<section id="curve" class="card">
+<div class="row"><h2>Loan term sensitivity</h2><span id="delta" class="tag"></span></div>
+<p class="legend">Class 2 estimate across 4–72 months · Other inputs held fixed</p>
+<svg id="plot" class="chart" viewBox="0 0 600 192" aria-label="Class 2 estimate by duration. Select a point to change the term." role="img"></svg>
+<div class="row"><small id="hover">Select a point to try another term.</small><button id="long" class="plain">Try 72 months →</button></div>
+</section>
+<section id="drivers" class="card"></section>
+<section id="details" class="stack" hidden></section>
+</div>
+<section class="inputs card">
+<div class="row"><h2>Loan details</h2><button class="plain" id="reset">Reset</button></div>
+<form id="inputs">
+<label for="amount">Credit amount (DM)</label><input id="amount" type="number" min="250" max="18424" value="3500" required>
+<label for="months">Duration <output id="term"></output></label><input id="months" type="range" min="4" max="72" value="24">
+<div class="row"><small>4 months</small><small>72 months</small></div>
+<label for="credits">Existing credits at this bank</label><select id="credits"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+<label for="checking">Checking account</label><select id="checking"></select>
+<label for="savings">Savings</label><select id="savings"></select>
+</form>
+<button id="pin" class="space">Pin for comparison</button>
+<div class="note"><b>Reading the score</b><p class="legend">Class 1 · Good credit<br>Class 2 · Bad credit</p><p class="legend">The estimate refers to historical labels. It does not establish the probability of default.</p></div>
+</section>
+</div>
+<footer>Educational use only · No lending decisions · DM denotes Deutsche Mark · <span id="version"></span></footer>
+</main>
+<script>
+const data={"report": {"version": "2.0.0", "model_id": "b32206bf0ddd", "dataset_sha256": "e12d9d5def6845c0622634a1cd2ab87fa470668c4298f1ec52a4e403376a435b", "eda": {"records": 1000, "bad": 300, "missing": 0, "median_amount": 2319.5, "groups": [{"feature": "months", "group": "(3.999, 12.0]", "count": 359, "rate": 0.2116991643454039}, {"feature": "months", "group": "(12.0, 18.0]", "count": 187, "rate": 0.2994652406417112}, {"feature": "months", "group": "(18.0, 24.0]", "count": 224, "rate": 0.29464285714285715}, {"feature": "months", "group": "(24.0, 72.0]", "count": 230, "rate": 0.4434782608695652}, {"feature": "amount", "group": "(249.999, 1365.5]", "count": 250, "rate": 0.308}, {"feature": "amount", "group": "(1365.5, 2319.5]", "count": 250, "rate": 0.248}, {"feature": "amount", "group": "(2319.5, 3972.25]", "count": 250, "rate": 0.224}, {"feature": "amount", "group": "(3972.25, 18424.0]", "count": 250, "rate": 0.42}, {"feature": "credits", "group": "1", "count": 633, "rate": 0.315955766192733}, {"feature": "credits", "group": "2", "count": 333, "rate": 0.27627627627627627}, {"feature": "credits", "group": "3", "count": 28, "rate": 0.21428571428571427}, {"feature": "credits", "group": "4", "count": 6, "rate": 0.3333333333333333}, {"feature": "checking", "group": "A11", "count": 274, "rate": 0.4927007299270073}, {"feature": "checking", "group": "A12", "count": 269, "rate": 0.3903345724907063}, {"feature": "checking", "group": "A13", "count": 63, "rate": 0.2222222222222222}, {"feature": "checking", "group": "A14", "count": 394, "rate": 0.116751269035533}, {"feature": "savings", "group": "A61", "count": 603, "rate": 0.3598673300165838}, {"feature": "savings", "group": "A62", "count": 103, "rate": 0.3300970873786408}, {"feature": "savings", "group": "A63", "count": 63, "rate": 0.1746031746031746}, {"feature": "savings", "group": "A64", "count": 48, "rate": 0.125}, {"feature": "savings", "group": "A65", "count": 183, "rate": 0.17486338797814208}]}, "comparison": [{"model": "Logistic regression", "auc": 0.7392782738095237, "brier": 0.17748319200890236}, {"model": "Random forest", "auc": 0.7587090773809524, "brier": 0.1742217916444414}, {"model": "XGBoost", "auc": 0.7539471726190476, "brier": 0.17359255254268646}], "holdout": {"train": 800, "test": 200, "roc_auc": 0.7792857142857142, "brier": 0.16482238078932368}, "importance": {"months": 0.35034216733027934, "amount": 0.037464516488845516, "credits": 0.06769832945332134, "checking": 0.6876897484890097, "savings": 0.33382294264159074}, "audit": [{"group": "Under 30", "n": 79, "observed": 0.43037974683544306, "mean_score": 0.3510417995080229, "brier": 0.20623753382639665}, {"group": "30 and over", "n": 121, "observed": 0.21487603305785125, "mean_score": 0.2781184664424118, "brier": 0.1377827354180116}]}, "base": -1.0046486884164052, "effects": {"months": {"4": -0.5856730171026389, "72": 1.8207176271861496}, "amount": {"250": -0.04994892554841267, "18424": 0.2500100255594846}, "credits": {"1": 0.04614297041609062, "4": -0.34936820457897194}, "checking": {"A11": 0.8043573874637948, "A12": 0.45103601785797026, "A13": 0.006344623589500387, "A14": -0.8771176528465456}, "savings": {"A61": 0.22196750581727742, "A62": 0.15003609739570908, "A63": -0.36787847774069293, "A64": -0.7563374385917245, "A65": -0.6750127240202949}}, "labels": {"checking": {"A11": "Below 0 DM", "A12": "0 to <200 DM", "A13": "200+ DM or qualifying salary assignment", "A14": "No account"}, "savings": {"A61": "Below 100 DM", "A62": "100 to <500 DM", "A63": "500 to <1,000 DM", "A64": "1,000+ DM", "A65": "Unknown or no account"}}},local=false,r=data.report;
+const $=id=>document.getElementById(id),pct=v=>(v*100).toFixed(1)+'%',sign=v=>(v>0?'+':'')+v.toFixed(3);
+const names={months:'Duration',amount:'Credit amount',credits:'Existing credits',checking:'Checking account',savings:'Savings'};
+const defaults={amount:3500,months:24,credits:1,checking:'A12',savings:'A61'};
+let active=0,current={...defaults},pinned=null,response=null;
+const paths=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M3 5h7v14H3zM14 5h7v14h-7z','M3 20V9m6 11V4m6 16v-7m6 7V6','M3 12l5 5L21 4M3 22h18','M4 4h16v13H9l-5 4zM8 9h8M8 13h5','M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5','M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z'];
+const icon=n=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+paths[n]+'"/></svg>';
+const views=['Scenario studio','Compare loans','Data profile','Model audit','Ask the guide'];
+const subtitles=['Explore how loan terms shape the model estimate.','Compare two sets of inputs and their model effects.','Explore the historical sample behind the estimates.','Evaluate performance across models and groups.','Check the calculated effects before interpreting them.'];
+$('nav').innerHTML=views.map((v,i)=>'<button>'+icon(i)+v+'</button>').join('');
+[...$('nav').children].forEach((b,i)=>b.onclick=()=>{active=i;render()});
+$('mode').textContent=local?'Local API':'Offline model';
+$('version').textContent='Model '+r.model_id;
+$('pdf').innerHTML=icon(5)+'Download PDF';
+function theme(dark){document.documentElement.classList.toggle('dark',dark);$('theme').innerHTML=icon(6)+(dark?'Light mode':'Dark mode')}
+theme(false);$('theme').onclick=()=>theme(!document.documentElement.classList.contains('dark'));
+for(const [key,items] of Object.entries(data.labels))for(const [v,label] of Object.entries(items))$(key).add(new Option(label,v));
+function load(c){current={...c};for(const k in c)$(k).value=c[k];response=null;render()}
+function predict(c){
+ const fx={};let logit=data.base;
+ for(const [key,map] of Object.entries(data.effects)){
+  const [a,b]=Object.keys(map);
+  fx[key]=typeof c[key]==='number'?map[a]+(map[b]-map[a])*(c[key]-a)/(b-a):map[c[key]];
+  logit+=fx[key]
+ }
+ return {score:1/(1+Math.exp(-logit)),fx,rank:Object.keys(fx).sort((a,b)=>Math.abs(fx[b])-Math.abs(fx[a]))}
+}
+const display=(c,k)=>data.labels[k]?.[c[k]]??(c[k]+(k==='months'?' months':k==='amount'?' DM':''));
+const table=(headers,rows)=>'<table><thead><tr>'+headers.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const card=(title,body)=>'<div class="card"><h2>'+title+'</h2>'+body+'</div>';
+function factors(fx,rank){
+ const high=Math.max(...Object.values(fx).map(Math.abs));
+ return rank.map(k=>'<div class="factor"><span>'+names[k]+'</span><div class="track"><i style="width:'+Math.abs(fx[k])*100/high+'%;background:'+(fx[k]>0?'var(--bar)':'#18b393')+'"></i></div><b>'+sign(fx[k])+'</b></div>').join('')
+}
+function plot(){
+ const x=m=>40+(m-4)*8,y=s=>161-145*s,at=m=>predict({...current,months:m}).score;
+ const points=Array.from({length:69},(_,i)=>x(i+4)+','+y(at(i+4))).join(' ');
+ const cx=x(current.months),cy=y(at(current.months));
+ const grid=[0,.25,.5,.75,1].map(n=>'<path d="M40 '+y(n)+'H584" stroke="var(--line)" stroke-dasharray="3 4"/><text x="0" y="'+(y(n)+4)+'">'+n*100+'%</text>').join('');
+ const ticks=[4,12,24,36,48,60,72].map(n=>'<text text-anchor="middle" x="'+x(n)+'" y="184">'+n+'</text>').join('');
+ $('plot').innerHTML='<defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#18bb94" stop-opacity=".32"/><stop offset="1" stop-color="#18bb94" stop-opacity=".02"/></linearGradient></defs>'+grid+ticks+
+ '<polygon points="40,161 '+points+' 584,161" fill="url(#shade)"/><polyline points="'+points+'" fill="none" stroke="var(--green)" stroke-width="3"/><path d="M'+cx+' 161V'+cy+'" stroke="var(--green)" stroke-dasharray="4 3"/><circle cx="'+cx+'" cy="'+cy+'" r="6" stroke="var(--paper)" stroke-width="3" fill="var(--green)"/>';
+ $('delta').textContent=current.months+' mo · '+pct(at(current.months));
+ $('long').textContent=current.months===72?'Try 24 months →':'Try 72 months →';
+ $('hover').textContent='4 mo  '+pct(at(4))+'   /   72 mo  '+pct(at(72))
+}
+function position(e){return Math.max(4,Math.min(72,Math.round((new DOMPoint(e.clientX,e.clientY).matrixTransform($('plot').getScreenCTM().inverse()).x-40)/8)+4))}
+$('plot').onpointermove=e=>{const m=position(e);$('hover').textContent=m+' months · '+pct(predict({...current,months:m}).score)};
+$('plot').onclick=e=>load({...current,months:position(e)});
+$('long').onclick=()=>load({...current,months:current.months===72?24:72});
+$('inputs').onsubmit=e=>e.preventDefault();
+$('inputs').oninput=()=>{const valid=$('inputs').checkValidity();$('pdf').disabled=$('pin').disabled=!valid;if(!valid){$('amount').reportValidity();return}
+ const c={};for(const k in defaults)c[k]=typeof defaults[k]==='number'?Number($(k).value):$(k).value;load(c)};
+$('reset').onclick=()=>{pinned=null;load(defaults)};
+$('pin').onclick=()=>{pinned={...current};active=1;render()};
+function render(){
+ $('pdf').disabled=$('pin').disabled=false;
+ $('title').textContent=views[active];$('subtitle').textContent=subtitles[active];
+ [...$('nav').children].forEach((b,i)=>b.classList.toggle('active',active===i));
+ $('term').textContent=current.months+' months';
+ const {score,fx,rank}=predict(current),top=rank[0],d=$('details');
+ $('hero').hidden=active===2||active===3;
+ $('hero').innerHTML='<div class="ring" style="--score:'+pct(score)+'"><div><b>'+pct(score)+'</b><small>Class 2</small></div></div><div><div class="eyebrow">Model estimate</div><h2>'+names[top]+' has the largest effect</h2><p>Its contribution of '+sign(fx[top])+' log-odds '+(fx[top]>0?'raises':'lowers')+' the estimate relative to the model baseline.</p><div class="space"><small>Class 1  ·  '+pct(1-score)+' &nbsp; / &nbsp; Class 2  ·  '+pct(score)+'</small></div></div>';
+ $('curve').hidden=active!==0;$('drivers').hidden=active!==0;d.hidden=active===0;d.innerHTML='';
+ if(active===0){
+  plot();$('drivers').innerHTML='<div class="row"><h2>Feature contributions</h2><small>SHAP · log-odds</small></div><div class="legend"><b style="color:var(--hot)">+ Raises</b> &nbsp; <b style="color:var(--green)">− Lowers</b> &nbsp; · &nbsp; Baseline '+sign(data.base)+'</div>'+factors(fx,rank)
+ }
+ if(active===1){
+  const b=pinned||defaults,ref=predict(b),diff=100*(score-ref.score);
+  d.innerHTML=card('Scenario comparison','<p class="space">'+(pinned?'Pinned inputs stay fixed.':'Using the default scenario as a reference.')+' Edit the loan details to compare.</p>'+table(['Input',pinned?'Pinned':'Reference','Current'],Object.keys(names).map(k=>[names[k],display(b,k),display(current,k)]).concat([['Class 2',pct(ref.score),pct(score)]]))+'<div class="note">Change of '+(diff>0?'+':'')+diff.toFixed(2)+' percentage points</div><button class="space" id="swap">Swap scenarios</button>')+card('What changed?',table(['SHAP log-odds','Reference','Current'],rank.map(k=>[names[k],sign(ref.fx[k]),sign(fx[k])])));
+  $('swap').onclick=()=>{pinned={...current};load(b)}
+ }
+ if(active===2){
+  d.innerHTML=card('UCI German Credit','<div class="duo space"><div><div class="large">700</div>Class 1 · Good credit</div><div><div class="large">300</div>Class 2 · Bad credit</div></div><p class="space">The sample contains 1,000 historical records. The median loan amount was 2,319.50 DM.</p>')+card('Distribution by feature','<select class="space" id="group" aria-label="Group by">'+Object.keys(names).map(k=>'<option value="'+k+'">'+names[k]+'</option>').join('')+'</select><div id="groups"></div><p class="legend">Duration and amount use quartile intervals. Account codes can include unknown values.</p>');
+  $('group').onchange=()=>{const k=$('group').value;$('groups').innerHTML=table(['Group','Records','Class 2 share'],r.eda.groups.filter(g=>g.feature===k).map(g=>[data.labels[k]?.[g.group]??g.group,g.count,pct(g.rate)]))};$('group').onchange()
+ }
+ if(active===3){
+  d.innerHTML=card('Logistic regression · 200 test records','<div class="duo space"><div><div class="large">'+r.holdout.roc_auc.toFixed(3)+'</div>ROC AUC</div><div><div class="large">'+r.holdout.brier.toFixed(3)+'</div>Brier score</div></div>')+card('Five-fold comparison',table(['Model','AUC ↑','Brier ↓'],r.comparison.map(m=>[m.model,m.auc.toFixed(4),m.brier.toFixed(4)]))+'<p class="legend">Out-of-fold predictions on the 800 training records.</p>')+card('Age group diagnostics',table(['Age','Rows','Observed','Mean score'],r.audit.map(a=>[a.group,a.n,pct(a.observed),pct(a.mean_score)]))+'<p class="legend">Age is excluded from training. Differences on small samples cannot establish fairness.</p>')
+ }
+ if(active===4){
+  d.innerHTML=card('Scenario notes','<p class="space">'+names[top]+' is the strongest contributor for these inputs. A positive SHAP value raises the score. A negative one lowers it. These associations do not establish cause and effect.</p><p>Class 2 is the historical bad credit label. The dataset share of 30% describes the full sample.</p>')+card('Local Qwen',local?'<form id="ask"><input class="space" id="q" aria-label="Question" required minlength="3" maxlength="400" value="Which feature has the largest absolute SHAP contribution?"><button class="primary space">Ask locally</button></form><div id="answer"></div>':'<p class="space">This portable edition runs without an AI service. Run the local FastAPI app to ask Qwen questions and include its answer in the PDF.</p>');
+  if(local){
+   const box=$('answer');
+   function show(res){box.innerHTML='';for(const str of [res.answer,...Object.values(res.sources)]){const p=document.createElement('p');p.className='note';p.textContent=str;box.appendChild(p)}}
+   if(response)show(response);
+   $('ask').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('button');btn.disabled=true;box.textContent='Retrieving evidence…';
+    try{const result=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({case:current,question:$('q').value})});if(!result.ok)throw Error();const reply=await result.json();if(box.isConnected){response=reply;show(reply)}}catch{box.textContent='Local service unavailable.'}finally{btn.disabled=false}}
+  }
+ }
+}
+// Single-page PDF using the standard Helvetica fonts. Keep the stream ASCII so offsets are byte counts.
+function makePDF(){
+ const v=predict(current),ref=pinned||defaults,top=v.rank[0];
+ const navy='.06 .14 .24',green='0 .44 .36',gray='.30 .37 .46',white='1 1 1';
+ let stream='';
+ const rect=(x,y,w,h,color)=>stream+=color+' rg '+[x,842-y-h,w,h].join(' ')+' re f\n';
+ const text=(x,y,s,size=11,color=navy,bold=false)=>{
+ const plain=String(s).replace(/[^ -~]/g,' ').replace(/[()\\]/g,'\\$&');
+ stream+='BT /'+(bold?'B':'F')+' '+size+' Tf '+color+' rg '+x+' '+(842-y)+' Td ('+plain+') Tj ET\n'
+ };
+ rect(0,0,595,842,white);rect(0,0,595,112,navy);text(38,35,'FINEXPLAIN AI     /     CREDIT ANALYTICS',10,'.42 .94 .79',true);
+ text(38,78,'Credit risk assessment',25,white,true);text(452,46,'CLASS 2',10,white,true);text(451,82,pct(v.score),26,white,true);
+ text(38,144,'Executive summary',15,navy,true);
+ text(38,165,'Class 1 (good credit)   '+pct(1-v.score)+'        /        Class 2 (bad credit)   '+pct(v.score),11,green,true);
+ text(38,185,names[top]+' has the largest absolute contribution at '+sign(v.fx[top])+' log-odds.');
+ text(38,222,'Scenario comparison',15,navy,true);
+ const rows=[['Input',pinned?'Pinned':'Default','Current'],...Object.keys(names).map(k=>[names[k],display(ref,k),display(current,k)]),['Class 2 estimate',pct(predict(ref).score),pct(v.score)]];
+ rows.forEach((row,i)=>{if(i%2===0)rect(36,234+i*22,523,22,'.94 .97 .98');row.forEach((s,j)=>text([42,163,364][j],249+i*22,s,9,navy,i===0||i===6))});
+ text(38,417,'Key factors   /   SHAP contributions',15,navy,true);
+ text(38,436,'Log-odds from a baseline of '+sign(data.base)+'. Positive values raise the estimate.',10,gray);
+ v.rank.forEach((k,i)=>{const y=459+i*22;text(38,y,names[k]);rect(178,y-8,Math.abs(v.fx[k]/v.fx[top])*280,8,v.fx[k]>0?'.84 .35 .16':green);text(492,y,sign(v.fx[k]),11,navy,true)});
+ text(38,586,'Term sensitivity',15,navy,true);
+ [4,12,24,36,48,60,72].forEach((months,i)=>{text(38+i*75,607,months+' mo',10,gray);text(38+i*75,625,pct(predict({...current,months}).score),12,green,true)});
+ const ai=response?.generated;
+ text(38,661,ai?'Local AI commentary   /   Verify against the figures':'Interpretation',13,navy,true);
+ const note=ai?response.answer:'Only duration changes in the sensitivity row. The other inputs stay fixed. A change in model output does not establish a causal effect.';
+ const lines=note.replace(/\s+/g,' ').match(/.{1,86}(?:\s|$)|.{1,86}/g)||[];
+ lines.slice(0,3).forEach((s,i)=>text(38,679+i*13,s+(i===2&&lines.length>3?'...':''),9));
+ text(38,737,'Model limitations',13,navy,true);
+ text(38,755,'Historical labels cannot establish future default probability. Bias and proxy effects may remain.',10,gray);
+ text(38,771,'Educational use only. This report makes no lending decision.',10,gray);
+ rect(38,790,519,1,'.8 .86 .9');text(38,810,'UCI German Credit    /    Logistic regression    /    '+r.model_id+'    /    '+new Date().toISOString().slice(0,10),9,gray);
+ const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count 1 /Kids [3 0 R] >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F 4 0 R /B 5 0 R >> >> /Contents 6 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream'];
+ let pdf='%PDF-1.4\n',xref='xref\n0 7\n0000000000 65535 f \n';
+ objects.forEach((obj,i)=>{xref+=String(pdf.length).padStart(10,'0')+' 00000 n \n';pdf+=(i+1)+' 0 obj\n'+obj+'\nendobj\n'});
+ return pdf+xref+'trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n'+pdf.length+'\n%%EOF\n'
+}
+$('pdf').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([makePDF()],{type:'application/pdf'}));a.download='FinExplain-'+current.months+'months.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+load(defaults);
+</script></body></html>

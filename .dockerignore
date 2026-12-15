@@ -9,3 +9,6 @@
 !run.sh
 !tests/
 !tests/*.py
+
+!web/
+!web/index.html

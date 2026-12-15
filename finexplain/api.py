@@ -42,3 +42,11 @@ def ask(query: Query):
 @app.get("/report")
 def analysis():
     return report()
+
+
+@app.get("/", include_in_schema=False)
+def dashboard_view():
+    from fastapi.responses import HTMLResponse
+    from .export import dashboard
+
+    return HTMLResponse(dashboard(local=True))

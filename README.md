@@ -1,21 +1,32 @@
 <div align="center">
 
-# FinExplain AI
+![FinExplain AI — Explainable credit risk analytics](docs/cover.svg)
 
 **How much does a longer loan term change a credit score?**
 
 Explore a scenario, trace each feature’s contribution and check how the model performs on historical data.
 
+[![Quality](https://github.com/dlwluena/FinExplain-AI/actions/workflows/quality.yml/badge.svg)](https://github.com/dlwluena/FinExplain-AI/actions/workflows/quality.yml)
 ![Python](https://img.shields.io/badge/Python-3.13-16324F?style=flat-square)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-087769?style=flat-square)
 ![SHAP](https://img.shields.io/badge/Explanations-SHAP-C65D2E?style=flat-square)
 ![Local](https://img.shields.io/badge/Local_RAG-MiniLM_+_Qwen-16324F?style=flat-square)
 
+[**Download offline studio**](https://github.com/dlwluena/FinExplain-AI/raw/refs/heads/main/docs/index.html) · [**Sample PDF**](docs/sample-report.pdf)
+
 [Data Info](#data-info) · [Walkthrough](#walkthrough) · [Results](#results) · [Run locally](#run-locally) · [Architecture](#architecture) · [API](#api)
 
 </div>
 
-![FinExplain dashboard showing a loan scenario and its SHAP waterfall](docs/dashboard.png)
+![Animated tour of the scenario studio, comparison view and dark theme](docs/demo.gif)
+
+## Business problem
+
+A single score hides how sensitive a prediction is to loan terms. FinExplain AI lets an analyst pin a reference case, vary one input and see which features explain the change. A one-page PDF records the comparison and the model’s limitations.
+
+**Try it without setup.** Download [index.html](https://github.com/dlwluena/FinExplain-AI/raw/refs/heads/main/docs/index.html) and open it in your browser. Scores, SHAP effects, the sensitivity curve for all 69 terms and PDF export run on your device. The local Python edition adds retrieval and Qwen.
+
+[Light theme](docs/studio.png) · [Dark theme](docs/night.png) · [Comparison](docs/compare.png) · [Streamlit waterfall](docs/dashboard.png)
 
 ## Data Info
 
@@ -36,7 +47,7 @@ FinExplain AI recodes the original labels as 0 and 1 for training. The dashboard
 1. Start with **3,500 DM**, **24 months**, one existing credit, checking code A12 and savings code A61. The model estimates **46.0%** for Class 2.
 2. Select **Pin for comparison**. Move duration to **72 months** and leave the other inputs unchanged. The estimate rises to **82.3%**.
 3. Read the waterfall. Duration now contributes about **+1.82 log-odds**. The model responds to a different set of inputs. The comparison cannot establish a causal effect.
-4. Open **Ask the guide** to compare the explanation with computed values and retrieved notes.
+4. Select **Download PDF** to save both scenarios. In the local studio, open **Ask the guide** first to include the latest generated answer for the current inputs. Check the answer against the displayed evidence.
 
 [View the 72-month scenario →](docs/comparison.png)
 
@@ -46,6 +57,8 @@ FinExplain AI recodes the original labels as 0 and 1 for training. The dashboard
 | Explore counts and Class 2 shares across five inputs | Compare models and inspect subgroup errors |
 
 ## Results
+
+### Key findings
 
 The fixed logistic regression scored **0.7793 ROC AUC** and **0.1648 Brier** on 200 held-out rows. The scenario tool uses this model for its additive log-odds explanation.
 
@@ -74,7 +87,7 @@ bash setup.sh
 bash run.sh
 ```
 
-Open [Streamlit](http://127.0.0.1:8501) or [FastAPI docs](http://127.0.0.1:8000/docs). Use Ctrl+C to stop the local services. On subsequent runs, start with `bash run.sh`.
+Open [Scenario studio](http://127.0.0.1:8000), [Streamlit](http://127.0.0.1:8501) or [FastAPI docs](http://127.0.0.1:8000/docs). Use Ctrl+C to stop the local services. On subsequent runs, start with `bash run.sh`.
 
 <details>
 <summary><strong>Docker · CPU image</strong></summary>
@@ -84,7 +97,7 @@ docker build -t finexplain:2.0.0 .
 docker run --rm -p 127.0.0.1:8501:8501 finexplain:2.0.0
 ```
 
-Only the dashboard is published. The internal API looks for Ollama at `http://host.docker.internal:11434`. Set `OLLAMA_URL` to a reachable local service if your container runtime uses a different hostname. A loopback-only host service may be unreachable from Docker. Use the native setup for the simplest local generation path.
+This command publishes the Streamlit dashboard. The portable studio also works directly from the downloaded HTML file. The internal API looks for Ollama at `http://host.docker.internal:11434`. Set `OLLAMA_URL` to a reachable local service if your container runtime uses a different hostname. A loopback-only host service may be unreachable from Docker. Use the native setup for the simplest local generation path.
 
 </details>
 
@@ -93,6 +106,11 @@ Only the dashboard is published. The internal API looks for Ollama at `http://ho
 ```mermaid
 flowchart LR
     UI[Streamlit] --> API[FastAPI]
+    Studio[Scenario studio] --> API
+    X --> Snapshot[Linear SHAP snapshot]
+    Snapshot --> Browser[Offline studio]
+    Browser --> PDF[PDF report]
+    Studio --> PDF
     UCI[UCI German Credit] --> Prep[Training split]
     Prep --> LR[Logistic regression]
     Prep --> CV[Five-fold comparison]
@@ -105,6 +123,8 @@ flowchart LR
     Search --> Context
     Context --> Q[Local Qwen]
 ```
+
+**Browser model.** The [exporter](finexplain/export.py) stores the SHAP baseline, numeric endpoint effects and account lookup tables. Linear interpolation is exact for this standardized logistic model. A different model family would need a different export strategy. Run `.venv/bin/python -m finexplain.export` to rebuild the standalone file after changes.
 
 **Prediction.** The loader verifies the archive’s SHA-256 checksum and extracts five of 20 inputs. Amount, duration and existing credits are standardized. Checking and savings categories use one-hot encoding. Add grouped SHAP values to the baseline and apply the sigmoid to recover the score.
 

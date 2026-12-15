@@ -93,3 +93,37 @@ def test_label_definitions():
     description = client.get("/openapi.json").json()["info"]["description"]
     assert "Class 1 = good credit" in description
     assert "Class 2 = bad credit" in description
+
+
+def test_portable_model():
+    from finexplain.export import snapshot
+    from finexplain.model import Scenario, explain
+
+    data = snapshot()
+    for months in range(4, 73):
+        scenario = Scenario(
+            **(
+                case
+                | {
+                    "months": months,
+                    "checking": f"A1{months % 4 + 1}",
+                    "savings": f"A6{months % 5 + 1}",
+                    "amount": 250 + months * 200,
+                    "credits": months % 4 + 1,
+                }
+            )
+        )
+        expected = explain(scenario)
+        total = data["base"]
+        for key, value in scenario.model_dump().items():
+            lookup = data["effects"][key]
+            if isinstance(value, int):
+                low, high = map(int, lookup)
+                effect = lookup[str(low)] + (lookup[str(high)] - lookup[str(low)]) * (
+                    value - low
+                ) / (high - low)
+            else:
+                effect = lookup[value]
+            assert effect == pytest.approx(expected["contributions"][key])
+            total += effect
+        assert 1 / (1 + math.exp(-total)) == pytest.approx(expected["score"])
