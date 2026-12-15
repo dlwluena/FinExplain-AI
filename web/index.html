@@ -41,6 +41,56 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}td,th{t
 [hidden]{display:none!important}a{color:var(--green)}.space{margin-top:16px}.card p+p{margin-top:10px}
 @media(max-width:1100px){aside{position:static;width:100%;padding:14px;gap:12px}main{margin:auto;padding:20px}nav{display:flex;overflow:auto}nav button{white-space:nowrap;padding:9px}aside .eyebrow,.bottom{display:none}aside>button{position:absolute;right:12px;top:10px}.grid{grid-template-columns:1fr 270px;gap:12px}}
 @media(max-width:800px){.grid,.duo{grid-template-columns:1fr}.inputs{grid-row:1}.inputs label{margin-top:10px}.hero{gap:15px}.ring{width:100px;height:100px}.ring div{width:87px;height:87px}.ring b{font-size:23px}.hero h2{font-size:18px}.factor{grid-template-columns:102px 1fr 49px;gap:6px;font-size:12px}.card{padding:15px}main{padding:14px}.hero{flex-wrap:wrap}.hero>div:last-child{flex:1;min-width:140px}td,th{padding:9px 3px;font-size:12px}.chart text{font-size:16px}header p{font-size:12px}}
+.grid.full{grid-template-columns:minmax(0,1fr)}
+.inputs .plain{width:auto}
+main{max-width:1550px}
+nav button:focus-visible,button:focus-visible{outline:3px solid #27ac94;outline-offset:2px}
+.panel-pair,.ask-layout,.audit-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.ask-layout{grid-template-columns:minmax(0,1fr) minmax(245px,30%);align-items:start}
+.audit-layout{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.stats{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.stats>div{flex:1;min-width:110px}
+.stat-value{font-size:clamp(24px,2.2vw,36px);letter-spacing:-1px;font-weight:600;line-height:1.25;margin:6px 0}
+.rule{border-top:1px solid var(--line);margin:20px 0}
+.splitbar{display:flex;border-radius:6px;overflow:hidden;height:16px;background:#d78851;margin:18px 0 8px}
+.splitbar i{background:#10927f}
+.band{position:relative;background:var(--bg);height:8px;border-radius:5px;margin-top:8px}
+.band i{display:block;background:#169983;border-radius:5px;height:100%}
+.band em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text)}
+.focus-card{border-top:3px solid #189e88}
+.focus-card .stat-value{color:var(--green)}
+#compareTerm{margin-top:14px}
+#compareTerm input{width:100%;display:block}
+#details select{max-width:230px}
+#details .legend{font-size:13px;line-height:1.55}
+#details td,#details th{padding:14px 9px;overflow-wrap:anywhere}
+#details h2{font-size:19px}
+#details .changed td{background:var(--tint)}
+#details .changed td:last-child{font-weight:650;color:var(--green)}
+.feature-row{display:grid;grid-template-columns:minmax(120px,1.1fr) 2fr 60px 72px;align-items:center;gap:18px;border-top:1px solid var(--line);padding:18px 0;font-size:13px}
+.feature-row .band{margin:0;height:14px}
+.feature-row>*:nth-last-child(-n+2){text-align:right}
+.feature-row.head{border:0;color:var(--muted);font-size:12px;padding-bottom:10px}
+.feature-row.head span:nth-child(2){text-align:left}
+#ask{display:flex;gap:10px;align-items:stretch;margin:20px 0}
+#ask input{background:var(--paper);font-size:15px;padding:14px}
+.prompts{display:grid}
+.prompts button{border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;justify-content:space-between;padding:16px 0;font-weight:450}
+.prompts button:after{content:'↗';color:var(--green)}
+.prompts button:hover{color:var(--green);filter:none}
+#answer .note{overflow-wrap:anywhere}
+#answer .note~.note{background:none;border:0;border-top:1px solid var(--line);padding:14px 0;border-radius:0}
+#answer .note b{display:block;color:var(--text);margin-bottom:4px}
+#answer .note br{display:none}
+#answer .note:first-child{margin-bottom:20px}
+@media(max-width:900px){.ask-layout,.audit-layout{grid-template-columns:minmax(0,1fr)}.stats{gap:14px}}
+@media(max-width:650px){.panel-pair{gap:8px}.panel-pair .card{padding:13px}.panel-pair .eyebrow{letter-spacing:.8px}.panel-pair .stat-value{font-size:26px}
+.feature-row{grid-template-columns:1fr 52px 58px;gap:8px;padding:12px 0}.feature-row .band{grid-row:2;grid-column:1/-1}.feature-row.head span:nth-child(2){display:none}
+#details td,#details th{padding:10px 4px;font-size:12px}#details table{table-layout:fixed}
+#details select{max-width:100%}.stats>div{min-width:105px}
+#ask{flex-wrap:wrap}#ask input{width:100%;font-size:16px}#ask button{width:100%}
+nav{scrollbar-width:thin}nav button{padding:8px;font-size:13px;gap:6px}.brand{font-size:18px}aside>button{font-size:12px}
+}
 </style></head>
 <body>
 <aside>
@@ -80,6 +130,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}td,th{t
 <footer>Educational use only · No lending decisions · DM denotes Deutsche Mark · <span id="version"></span></footer>
 </main>
 <script>
+const hosted=__HOSTED__;
 const data=__DATA__,local=__LOCAL__,r=data.report;
 const $=id=>document.getElementById(id),pct=v=>(v*100).toFixed(1)+'%',sign=v=>(v>0?'+':'')+v.toFixed(3);
 const names={months:'Duration',amount:'Credit amount',credits:'Existing credits',checking:'Checking account',savings:'Savings'};
@@ -90,8 +141,8 @@ const icon=n=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="current
 const views=['Scenario studio','Compare loans','Data profile','Model audit','Ask the guide'];
 const subtitles=['Explore how loan terms shape the model estimate.','Compare two sets of inputs and their model effects.','Explore the historical sample behind the estimates.','Evaluate performance across models and groups.','Check the calculated effects before interpreting them.'];
 $('nav').innerHTML=views.map((v,i)=>'<button>'+icon(i)+v+'</button>').join('');
-[...$('nav').children].forEach((b,i)=>b.onclick=()=>{active=i;render()});
-$('mode').textContent=local?'Local API':'Offline model';
+[...$('nav').children].forEach((b,i)=>b.onclick=()=>navigate(i));
+$('mode').textContent=local?'Local API':hosted?'Cloud API':'Offline model';
 $('version').textContent='Model '+r.model_id;
 $('pdf').innerHTML=icon(5)+'Download PDF';
 function theme(dark){document.documentElement.classList.toggle('dark',dark);$('theme').innerHTML=icon(6)+(dark?'Light mode':'Dark mode')}
@@ -110,9 +161,9 @@ function predict(c){
 const display=(c,k)=>data.labels[k]?.[c[k]]??(c[k]+(k==='months'?' months':k==='amount'?' DM':''));
 const table=(headers,rows)=>'<table><thead><tr>'+headers.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 const card=(title,body)=>'<div class="card"><h2>'+title+'</h2>'+body+'</div>';
-function factors(fx,rank){
+function factors(fx,rank,absolute=false){
  const high=Math.max(...Object.values(fx).map(Math.abs));
- return rank.map(k=>'<div class="factor"><span>'+names[k]+'</span><div class="track"><i style="width:'+Math.abs(fx[k])*100/high+'%;background:'+(fx[k]>0?'var(--bar)':'#18b393')+'"></i></div><b>'+sign(fx[k])+'</b></div>').join('')
+ return rank.map(k=>'<div class="factor"><span>'+names[k]+'</span><div class="track"><i style="width:'+Math.abs(fx[k])*100/high+'%;background:'+(absolute?'var(--green)':fx[k]>0?'var(--bar)':'#18b393')+'"></i></div><b>'+(absolute?fx[k].toFixed(3):sign(fx[k]))+'</b></div>').join('')
 }
 function plot(){
  const x=m=>40+(m-4)*8,y=s=>161-145*s,at=m=>predict({...current,months:m}).score;
@@ -134,35 +185,91 @@ $('inputs').onsubmit=e=>e.preventDefault();
 $('inputs').oninput=()=>{const valid=$('inputs').checkValidity();$('pdf').disabled=$('pin').disabled=!valid;if(!valid){$('amount').reportValidity();return}
  const c={};for(const k in defaults)c[k]=typeof defaults[k]==='number'?Number($(k).value):$(k).value;load(c)};
 $('reset').onclick=()=>{pinned=null;load(defaults)};
-$('pin').onclick=()=>{pinned={...current};active=1;render()};
+$('pin').onclick=()=>{pinned={...current};navigate(1)};
+function navigate(i){
+ active=i;render();window.scrollTo(0,0);
+ $('nav').children[i].scrollIntoView({block:'nearest',inline:'nearest'});
+}
 function render(){
+ document.querySelector('.grid').classList.toggle('full',active!==0);
+ document.querySelector('.inputs').hidden=active!==0;
+ $('pdf').hidden=active===2||active===3;
+ $('nav').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',i===active?'page':'false'));
+ for(const key in current)if($(key).value!==String(current[key]))$(key).value=current[key];
  $('pdf').disabled=$('pin').disabled=false;
  $('title').textContent=views[active];$('subtitle').textContent=subtitles[active];
  [...$('nav').children].forEach((b,i)=>b.classList.toggle('active',active===i));
  $('term').textContent=current.months+' months';
  const {score,fx,rank}=predict(current),top=rank[0],d=$('details');
- $('hero').hidden=active===2||active===3;
+ $('hero').hidden=active!==0;
  $('hero').innerHTML='<div class="ring" style="--score:'+pct(score)+'"><div><b>'+pct(score)+'</b><small>Class 2</small></div></div><div><div class="eyebrow">Model estimate</div><h2>'+names[top]+' has the largest effect</h2><p>Its contribution of '+sign(fx[top])+' log-odds '+(fx[top]>0?'raises':'lowers')+' the estimate relative to the model baseline.</p><div class="space"><small>Class 1  ·  '+pct(1-score)+' &nbsp; / &nbsp; Class 2  ·  '+pct(score)+'</small></div></div>';
  $('curve').hidden=active!==0;$('drivers').hidden=active!==0;d.hidden=active===0;d.innerHTML='';
  if(active===0){
   plot();$('drivers').innerHTML='<div class="row"><h2>Feature contributions</h2><small>SHAP · log-odds</small></div><div class="legend"><b style="color:var(--hot)">+ Raises</b> &nbsp; <b style="color:var(--green)">− Lowers</b> &nbsp; · &nbsp; Baseline '+sign(data.base)+'</div>'+factors(fx,rank)
  }
- if(active===1){
-  const b=pinned||defaults,ref=predict(b),diff=100*(score-ref.score);
-  d.innerHTML=card('Scenario comparison','<p class="space">'+(pinned?'Pinned inputs stay fixed.':'Using the default scenario as a reference.')+' Edit the loan details to compare.</p>'+table(['Input',pinned?'Pinned':'Reference','Current'],Object.keys(names).map(k=>[names[k],display(b,k),display(current,k)]).concat([['Class 2',pct(ref.score),pct(score)]]))+'<div class="note">Change of '+(diff>0?'+':'')+diff.toFixed(2)+' percentage points</div><button class="space" id="swap">Swap scenarios</button>')+card('What changed?',table(['SHAP log-odds','Reference','Current'],rank.map(k=>[names[k],sign(ref.fx[k]),sign(fx[k])])));
-  $('swap').onclick=()=>{pinned={...current};load(b)}
- }
- if(active===2){
-  d.innerHTML=card('UCI German Credit','<div class="duo space"><div><div class="large">700</div>Class 1 · Good credit</div><div><div class="large">300</div>Class 2 · Bad credit</div></div><p class="space">The sample contains 1,000 historical records. The median loan amount was 2,319.50 DM.</p>')+card('Distribution by feature','<select class="space" id="group" aria-label="Group by">'+Object.keys(names).map(k=>'<option value="'+k+'">'+names[k]+'</option>').join('')+'</select><div id="groups"></div><p class="legend">Duration and amount use quartile intervals. Account codes can include unknown values.</p>');
-  $('group').onchange=()=>{const k=$('group').value;$('groups').innerHTML=table(['Group','Records','Class 2 share'],r.eda.groups.filter(g=>g.feature===k).map(g=>[data.labels[k]?.[g.group]??g.group,g.count,pct(g.rate)]))};$('group').onchange()
- }
- if(active===3){
-  d.innerHTML=card('Logistic regression · 200 test records','<div class="duo space"><div><div class="large">'+r.holdout.roc_auc.toFixed(3)+'</div>ROC AUC</div><div><div class="large">'+r.holdout.brier.toFixed(3)+'</div>Brier score</div></div>')+card('Five-fold comparison',table(['Model','AUC ↑','Brier ↓'],r.comparison.map(m=>[m.model,m.auc.toFixed(4),m.brier.toFixed(4)]))+'<p class="legend">Out-of-fold predictions on the 800 training records.</p>')+card('Age group diagnostics',table(['Age','Rows','Observed','Mean score'],r.audit.map(a=>[a.group,a.n,pct(a.observed),pct(a.mean_score)]))+'<p class="legend">Age is excluded from training. Differences on small samples cannot establish fairness.</p>')
- }
+ if(active===1) comparison(d,score,fx);
+ if(active===2) profile(d);
+ if(active===3) audit(d);
  if(active===4) guide(d,{score,fx,rank});
 }
+function stat(title,value,note=''){
+ return '<div><div class="eyebrow">'+title+'</div><div class="stat-value">'+value+'</div><small>'+note+'</small></div>';
+}
+function band(value,marker){
+ return '<div class="band"><i style="width:'+100*value+'%"></i>'+(marker===undefined?'':'<em style="left:'+100*marker+'%"></em>')+'</div>';
+}
+function comparison(d,score,fx){
+ const b=pinned||defaults,ref=predict(b),delta=100*(score-ref.score);
+ const changed=Object.keys(names).filter(k=>b[k]!==current[k]);
+ const heading=delta===0?'Same estimate':(delta>0?'+':'')+delta.toFixed(2)+' percentage points';
+ const columns=[pinned?'Pinned':'Default','Current'];
+ d.innerHTML='<div class="panel-pair">'+
+  '<div class="card">'+stat(columns[0]+' · Class 2',pct(ref.score),b.amount.toLocaleString('en-US')+' DM · '+b.months+' months')+band(ref.score)+'</div>'+
+  '<div class="card focus-card">'+stat('Current · Class 2',pct(score),current.amount.toLocaleString('en-US')+' DM · '+current.months+' months')+band(score)+'</div></div>'+
+  '<div class="card"><div class="row"><h2>'+heading+'</h2><button class="plain" id="swap">Swap scenarios ⇄</button></div>'+
+  '<p class="legend">'+(changed.length?'Changed inputs · '+changed.map(k=>names[k]).join(', '):'Adjust the term below to see how the estimate changes.')+'</p>'+
+  '<div id="compareTerm"><div class="row"><label for="termB">Current term</label><b>'+current.months+' months</b></div><input type="range" id="termB" min="4" max="72" value="'+current.months+'"><div class="row"><small>4 months</small><small>72 months</small></div></div>'+
+  '<div class="row space"><button id="tryTerm">Try '+(current.months===72?24:72)+' months</button><button id="edit" class="plain">Edit all inputs →</button></div></div>'+
+  card('Side by side',table(['Loan input',...columns],Object.keys(names).map(k=>[names[k],display(b,k),display(current,k)]))+
+   '<details class="space"><summary>Compare SHAP contributions</summary>'+table(['Log-odds',...columns],Object.keys(names).map(k=>[names[k],sign(ref.fx[k]),sign(fx[k])]))+'</details>');
+ d.querySelectorAll('table').forEach(t=>[...t.tBodies[0].rows].forEach((row,i)=>row.classList.toggle('changed',changed.includes(Object.keys(names)[i]))));
+ $('termB').oninput=e=>{e.target.previousElementSibling.lastElementChild.textContent=e.target.value+' months'};
+ $('termB').onchange=e=>{load({...current,months:Number(e.target.value)});$('termB').focus({preventScroll:true})};
+ $('tryTerm').onclick=()=>load({...current,months:current.months===72?24:72});
+ $('edit').onclick=()=>navigate(0);
+ $('swap').onclick=()=>{pinned={...current};load(b)};
+}
+let groupBy='months';
+function groupName(k,label){
+ if(data.labels[k])return data.labels[k][label];
+ if(k==='credits')return label;
+ const [lo,hi]=label.slice(1,-1).split(',').map(Number);
+ return (Math.floor(lo)+1).toLocaleString('en-US')+'–'+Math.floor(hi).toLocaleString('en-US')+(k==='months'?' months':' DM');
+}
+function profile(d){
+ const e=r.eda,avg=e.bad/e.records;
+ d.innerHTML='<div class="card"><div class="stats">'+stat('Records',e.records.toLocaleString('en-US'),'UCI German Credit')+stat('Median loan',e.median_amount.toLocaleString('en-US')+' DM','Historical currency')+stat('Class 2 share',pct(avg),'Full dataset')+'</div>'+
+ '<div class="splitbar"><i style="width:'+pct(1-avg)+'"></i></div><div class="row"><small>Class 1 · Good credit ('+(e.records-e.bad)+')</small><small>Class 2 · Bad credit ('+e.bad+')</small></div></div>'+
+ '<div class="card"><div class="row"><h2>Class 2 share by group</h2><select id="group" aria-label="Group by">'+Object.keys(names).map(k=>'<option value="'+k+'">'+names[k]+'</option>').join('')+'</select></div>'+
+ '<p class="legend">The vertical line marks the dataset average of '+pct(avg)+'. Each bar shows the share within that group.</p><div id="groups" class="space"></div><p class="legend" id="groupNote"></p></div>';
+ $('group').value=groupBy;
+ $('group').onchange=()=>{
+  groupBy=$('group').value;
+  const groups=e.groups.filter(g=>g.feature===groupBy);
+  $('groups').innerHTML='<div class="feature-row head"><span>'+names[groupBy]+'</span><span>Class 2 share</span><span>Share</span><span>Records</span></div>'+
+  groups.map(g=>'<div class="feature-row"><span>'+groupName(groupBy,g.group)+'</span>'+band(g.rate,avg)+'<b>'+pct(g.rate)+'</b><span>'+g.count+'</span></div>').join('');
+  $('groupNote').textContent='These are observed labels, not model predictions. '+(['months','amount'].includes(groupBy)?'Groups use quartile boundaries.':'Small groups can have unstable rates.');
+ };$('group').onchange()
+}
+function audit(d){
+ const h=r.holdout,keys=Object.keys(r.importance).sort((a,b)=>r.importance[b]-r.importance[a]);
+ d.innerHTML='<div class="card"><div class="row"><h2>Logistic regression</h2><span class="tag">Scenario model</span></div><div class="stats space">'+stat('ROC AUC',h.roc_auc.toFixed(3),'Higher is better')+stat('Brier score',h.brier.toFixed(3),'Lower is better')+stat('Held-out records',h.test,h.train+' training records')+'</div></div>'+
+ '<div class="audit-layout">'+card('Five-fold comparison','<p class="legend">Out-of-fold results for the training set.</p>'+table(['Model','AUC ↑','Brier ↓'],r.comparison.map(m=>[m.model,m.auc.toFixed(4),m.brier.toFixed(4)]))+'<p class="legend">The scenario tool uses logistic regression for its additive explanation.</p>')+
+ card('Global feature importance','<p class="legend">Mean absolute SHAP · test set, log-odds</p>'+factors(r.importance,keys,true))+'</div>'+
+ card('Age group diagnostics',table(['Age','Records','Observed','Mean score','Gap'],r.audit.map(a=>[a.group,a.n,pct(a.observed),pct(a.mean_score),((a.mean_score-a.observed)*100).toFixed(1)+' pp']))+'<p class="legend">Gap = mean estimate minus observed Class 2 share, in percentage points. Age is excluded from training. Small samples limit conclusions about fairness.</p>');
+}
 const library=__NOTES__;
-const hosted=__HOSTED__;
+
 function lookup(question, v){
  const text=question.toLowerCase();
  const keys=[
@@ -232,8 +339,13 @@ function generate(question,reply,box){
 let question='Which feature has the largest absolute SHAP contribution?';
 function guide(d,v){
  const api=local||hosted;
- d.innerHTML=card('Scenario notes','<p class="space">'+names[v.rank[0]]+' is the strongest contributor for these inputs. A positive SHAP value raises the score. A negative one lowers it. These associations do not establish cause and effect.</p><p>Class 2 is the historical bad credit label. The dataset share of 30% describes the full sample.</p>')+
- card(local?'Local Qwen':'Ask about this scenario','<form id="ask"><input class="space" id="q" aria-label="Question" required minlength="3" maxlength="400"><button class="primary space">'+(local?'Ask locally':'Ask')+'</button></form><div id="answer" aria-live="polite"></div>');
+ const prompts=['Why is my score high?','What if the term is '+(current.months===72?24:72)+' months?','What does Class 2 mean?','How is ROC AUC measured?'];
+ d.innerHTML='<div class="ask-layout"><div class="stack">'+card('Ask about your scenario',
+ '<p class="legend">Use the current inputs or choose a question below.</p><form id="ask"><input id="q" aria-label="Question" required minlength="3" maxlength="400" placeholder="Ask a question…"><button class="primary">'+(local?'Ask locally':'Ask')+'</button></form><div id="answer" aria-live="polite"></div>')+
+ '<div class="card"><div class="eyebrow">Suggested questions</div><div class="prompts space">'+prompts.map(q=>'<button>'+q+'</button>').join('')+'</div></div></div>'+
+ '<div class="card">'+stat('Your scenario',pct(v.score),'Class 2 estimate')+'<div class="rule"></div><h3>'+current.amount.toLocaleString('en-US')+' DM · '+current.months+' months</h3><p class="legend">Largest effect</p><b>'+names[v.rank[0]]+'</b><div class="rule"></div><button id="edit" class="plain">Edit scenario →</button></div></div>';
+ $('edit').onclick=()=>navigate(0);
+ d.querySelectorAll('.prompts button').forEach(btn=>btn.onclick=()=>{$('q').value=btn.textContent;$('ask').requestSubmit()});
  const box=$('answer');$('q').value=question;
  function show(res){
   box.replaceChildren();

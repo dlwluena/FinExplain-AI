@@ -20,7 +20,7 @@ In the [demo](https://dlwluena.github.io/FinExplain-AI/), select **Pin for compa
 
 The estimate rises by **36.3 percentage points**. This describes how the model responds to the change. It cannot tell us whether extending a particular loan would cause a missed payment.
 
-[View the comparison](docs/compare.png) · [Watch the walkthrough](docs/demo.gif)
+[View the comparison](docs/compare.png) · [Explore the data profile](docs/data.png)
 
 ## Data Info
 
@@ -67,6 +67,8 @@ The model underestimated the Class 2 share in the younger group and overestimate
 [Downloadable audit data](docs/report.json) · [Evaluation code](finexplain/report.py) · [Model and feature pipeline](finexplain/model.py)
 
 ## Ask the guide
+
+[View the guide](docs/guide.png)
 
 Try “Why is my score high?” or “What about 72 months?” The live demo matches your question to project notes and calculates the answer in your browser. It works without an account or an API key.
 
