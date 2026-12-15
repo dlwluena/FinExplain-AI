@@ -1,12 +1,26 @@
-# FinExplain AI
+# <img src="docs/mark.svg" width="30" height="30" alt=""> FinExplain AI
 
-I built FinExplain AI to see how individual loan details affect a credit risk model’s predictions. It uses the German Credit dataset and SHAP to show which inputs move the estimate and by how much.
+Compare two loan scenarios and see which inputs account for the difference in their credit risk estimates. The model uses five features from the UCI German Credit dataset.
 
-In the example below, changing only the loan term from **24 to 72 months** moves the model’s estimate for the “bad credit” label from **46.0% to 82.3%**. Checking account status has the largest effect at 24 months. At 72 months, duration takes its place.
+**[Live demo](https://dlwluena.github.io/FinExplain-AI/)**　·　[Sample report](docs/sample-report.pdf)　·　[Local setup](#run-locally)
 
-[Try the demo](https://dlwluena.github.io/FinExplain-AI/) · [View the sample report](docs/sample-report.pdf)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/night.png">
+  <img src="docs/studio.png" alt="A 24-month loan with a 46% Class 2 estimate, the term sensitivity curve and five SHAP contributions.">
+</picture>
 
-![The 24-month and 72-month loans compared side by side](docs/compare.png)
+## What changes with a longer term?
+
+In the [demo](https://dlwluena.github.io/FinExplain-AI/), select **Pin for comparison** and move the term from 24 to 72 months. Keep the loan amount at 3,500 DM and leave the other inputs unchanged.
+
+| | 24 months | 72 months |
+|:--|--:|--:|
+| Class 2 estimate | 46.0% | 82.3% |
+| Largest SHAP contribution | Checking account | Duration |
+
+The estimate rises by **36.3 percentage points**. This describes how the model responds to the change. It cannot tell us whether extending a particular loan would cause a missed payment.
+
+[View the comparison](docs/compare.png) · [Watch the walkthrough](docs/demo.gif)
 
 ## Data Info
 
@@ -18,23 +32,6 @@ The [UCI German Credit dataset](https://doi.org/10.24432/C5NC77) contains 1,000 
 | **Class 2** | Bad credit risk | 300 | 30% | 1 |
 
 The dashboard shows the estimated probability of Class 2 for one set of inputs. The 30% above is the share of Class 2 records in the full dataset. Neither figure tells us whether a particular borrower will miss a payment.
-
-## Reproduce the comparison
-
-Open the demo with its default inputs and select **Pin for comparison**. Increase the duration to 72 months. The other inputs stay fixed at 3,500 Deutsche Mark, one existing credit, a checking balance between 0 and 200 DM (excluding 200), and savings below 100 DM.
-
-In **Compare loans**, the contribution from duration reaches +1.82 log-odds. This describes how the model responds to a longer term. It cannot tell us what would happen if a borrower actually extended a loan.
-
-Select **Download PDF** to save both scenarios. The local edition can include a generated explanation from **Ask the guide**.
-
-<details>
-<summary>Screenshots and short demo</summary>
-
-![Walkthrough of the two scenarios and theme switch](docs/demo.gif)
-
-[Light theme](docs/studio.png) · [Dark theme](docs/night.png) · [Data profile](docs/data.png) · [Model audit](docs/audit.png) · [SHAP waterfall](docs/dashboard.png)
-
-</details>
 
 ## Model results
 
@@ -48,7 +45,24 @@ The comparison below uses out-of-fold predictions from the other **800 records**
 | Random forest | **0.7587** | 0.1742 |
 | XGBoost | 0.7539 | **0.1736** |
 
-Checking account status has the largest mean absolute grouped SHAP value on the holdout. For the 79 people under 30, the average score was 35.1% while 43.0% carried the Class 2 label. For the 121 older records, those values were 27.8% and 21.5%. Age is excluded from training. Small groups, proxy features and historical bias limit conclusions about fairness.
+Across the 200 test records, checking account status had the largest average absolute SHAP contribution.
+
+<details>
+<summary>How estimates varied by age group</summary>
+
+Age is excluded from training. The audit compares the average estimate with the observed Class 2 share in each group.
+
+| Age | Records | Mean estimate | Class 2 share |
+|:--|--:|--:|--:|
+| Under 30 | 79 | 35.1% | 43.0% |
+| 30 and over | 121 | 27.8% | 21.5% |
+
+The model underestimated the Class 2 share in the younger group and overestimated it in the older group. Small samples, proxy features and historical bias limit conclusions about fairness.
+
+[View the audit](docs/audit.png)
+
+</details>
+
 
 [Downloadable audit data](docs/report.json) · [Evaluation code](finexplain/report.py) · [Model and feature pipeline](finexplain/model.py)
 
@@ -81,7 +95,12 @@ This command publishes the Streamlit dashboard. The portable studio also works d
 
 </details>
 
-## Architecture
+## Technical notes
+
+The Python pipeline uses scikit-learn for preprocessing and prediction, SHAP for feature contributions and FastAPI for local requests. The [Streamlit dashboard](docs/dashboard.png) includes a waterfall chart.
+
+<details>
+<summary>Architecture, browser scoring and local retrieval</summary>
 
 ```mermaid
 flowchart LR
@@ -110,7 +129,10 @@ flowchart LR
 
 **Retrieval.** FAISS searches short English project notes using normalized MiniLM embeddings. Up to two passages above a similarity cutoff of 0.22 accompany the question. A supplied scenario adds server-computed effects. Qwen can make mistakes. Check the displayed evidence. The corpus includes summaries from the [UCI dataset](https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data) and a [historical CFPB example](https://www.consumerfinance.gov/compliance/circulars/circular-2022-03-adverse-action-notification-requirements-in-connection-with-credit-decisions-based-on-complex-algorithms/).
 
-## API
+</details>
+
+<details>
+<summary>API endpoints and example request</summary>
 
 | Method | Endpoint | Output |
 |---|---|---|
@@ -124,8 +146,10 @@ curl http://127.0.0.1:8000/explain -H 'Content-Type: application/json' \
   -d '{"amount":3500,"months":24,"credits":1,"checking":"A12","savings":"A61"}'
 ```
 
+</details>
+
 <details>
-<summary><strong>Reproducibility and delivery</strong></summary>
+<summary>Reproducibility and delivery</summary>
 
 The reference run uses seed 42 and [Apple Silicon package versions](requirements-lock.txt). The API trains in memory and reports a fingerprint of the model coefficients, numeric scaling, feature order, version and dataset checksum.
 
