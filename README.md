@@ -11,14 +11,25 @@ Explore a scenario, trace each feature’s contribution and check how the model 
 ![SHAP](https://img.shields.io/badge/Explanations-SHAP-C65D2E?style=flat-square)
 ![Local](https://img.shields.io/badge/Local_RAG-MiniLM_+_Qwen-16324F?style=flat-square)
 
-[Walkthrough](#walkthrough) · [Results](#results) · [Run locally](#run-locally) · [Architecture](#architecture) · [API](#api)
+[Data Info](#data-info) · [Walkthrough](#walkthrough) · [Results](#results) · [Run locally](#run-locally) · [Architecture](#architecture) · [API](#api)
 
 </div>
 
 ![FinExplain dashboard showing a loan scenario and its SHAP waterfall](docs/dashboard.png)
 
-> **Reading the score**<br>
-> The UCI German Credit dataset labels 700 records **Class 1 (good credit)** and 300 records **Class 2 (bad credit)**. A score of 46% means the model assigns a 46% probability to the historical Class 2 label for these inputs. It does not establish the chance of missing a payment. This educational tool makes no lending decisions.
+## Data Info
+
+The [UCI German Credit dataset](https://doi.org/10.24432/C5NC77) contains 1,000 historical records. Each record has one of two credit risk labels.
+
+| UCI class | Meaning | Records | Share | Model target |
+|:--|:--|--:|--:|--:|
+| **Class 1** | Good credit risk | 700 | 70% | 0 |
+| **Class 2** | Bad credit risk | 300 | 30% | 1 |
+
+FinExplain AI recodes the original labels as 0 and 1 for training. The dashboard keeps the original UCI class names.
+
+> **How to read the score**<br>
+> A score of **46%** means the model assigns **46% to Class 2** and **54% to Class 1** for that scenario. The 30% in the table describes the entire dataset. The score does not establish the probability of missing a payment or determine loan approval.
 
 ## Walkthrough
 
