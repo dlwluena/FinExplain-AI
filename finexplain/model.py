@@ -6,7 +6,6 @@ from zipfile import ZipFile
 import numpy as np
 import pandas as pd
 import shap
-from pydantic import BaseModel, ConfigDict, Field
 from sklearn.compose import ColumnTransformer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import brier_score_loss, roc_auc_score
@@ -14,18 +13,10 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from .labels import CHECKING
+from .schema import Scenario
 
 ARCHIVE = Path(__file__).resolve().parents[1] / "data/uci.zip"
 DIGEST = "e12d9d5def6845c0622634a1cd2ab87fa470668c4298f1ec52a4e403376a435b"
-
-
-class Scenario(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-    months: int = Field(ge=4, le=72)
-    amount: int = Field(ge=250, le=18424)
-    credits: int = Field(ge=1, le=4)
-    checking: str = Field(pattern="^A1[1-4]$")
-    savings: str = Field(pattern="^A6[1-5]$")
 
 
 @lru_cache(maxsize=1)

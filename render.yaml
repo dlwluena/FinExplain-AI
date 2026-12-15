@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: finexplain-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-cloud.txt
+    startCommand: uvicorn finexplain.cloud:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /metrics

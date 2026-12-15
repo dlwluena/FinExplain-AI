@@ -6,6 +6,7 @@ import json
 from .labels import CHECKING, SAVINGS
 from .model import Scenario, explain
 from .report import report
+from .notes import NOTES
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -37,9 +38,12 @@ def snapshot():
 
 def dashboard(local=False):
     template = (ROOT / "web/index.html").read_text()
-    return template.replace(
-        "__DATA__", json.dumps(snapshot(), ensure_ascii=True)
-    ).replace("__LOCAL__", json.dumps(local))
+    return (
+        template.replace("__NOTES__", json.dumps(NOTES, ensure_ascii=True))
+        .replace("__HOSTED__", "false")
+        .replace("__DATA__", json.dumps(snapshot(), ensure_ascii=True))
+        .replace("__LOCAL__", json.dumps(local))
+    )
 
 
 if __name__ == "__main__":

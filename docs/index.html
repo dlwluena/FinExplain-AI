@@ -159,16 +159,119 @@ function render(){
  if(active===3){
   d.innerHTML=card('Logistic regression · 200 test records','<div class="duo space"><div><div class="large">'+r.holdout.roc_auc.toFixed(3)+'</div>ROC AUC</div><div><div class="large">'+r.holdout.brier.toFixed(3)+'</div>Brier score</div></div>')+card('Five-fold comparison',table(['Model','AUC ↑','Brier ↓'],r.comparison.map(m=>[m.model,m.auc.toFixed(4),m.brier.toFixed(4)]))+'<p class="legend">Out-of-fold predictions on the 800 training records.</p>')+card('Age group diagnostics',table(['Age','Rows','Observed','Mean score'],r.audit.map(a=>[a.group,a.n,pct(a.observed),pct(a.mean_score)]))+'<p class="legend">Age is excluded from training. Differences on small samples cannot establish fairness.</p>')
  }
- if(active===4){
-  d.innerHTML=card('Scenario notes','<p class="space">'+names[top]+' is the strongest contributor for these inputs. A positive SHAP value raises the score. A negative one lowers it. These associations do not establish cause and effect.</p><p>Class 2 is the historical bad credit label. The dataset share of 30% describes the full sample.</p>')+card('Local Qwen',local?'<form id="ask"><input class="space" id="q" aria-label="Question" required minlength="3" maxlength="400" value="Which feature has the largest absolute SHAP contribution?"><button class="primary space">Ask locally</button></form><div id="answer"></div>':'<p class="space">This portable edition runs without an AI service. Run the local FastAPI app to ask Qwen questions and include its answer in the PDF.</p>');
-  if(local){
-   const box=$('answer');
-   function show(res){box.innerHTML='';for(const str of [res.answer,...Object.values(res.sources)]){const p=document.createElement('p');p.className='note';p.textContent=str;box.appendChild(p)}}
-   if(response)show(response);
-   $('ask').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('button');btn.disabled=true;box.textContent='Retrieving evidence…';
-    try{const result=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({case:current,question:$('q').value})});if(!result.ok)throw Error();const reply=await result.json();if(box.isConnected){response=reply;show(reply)}}catch{box.textContent='Local service unavailable.'}finally{btn.disabled=false}}
+ if(active===4) guide(d,{score,fx,rank});
+}
+const library={"UCI \u00b7 Cost matrix": "The German Credit benchmark assigns five cost units to a missed bad credit and one to a good credit misclassified as bad. This demo estimates a score and does not apply a decision rule.", "CFPB \u00b7 Historical example (2022)": "In its 2022 circular 03, the US CFPB discussed specific reasons for adverse credit actions when using complex algorithms. A feature attribution alone does not document the full decision process. This historical example is not current legal guidance.", "Model \u00b7 Comparison": "Random forest, XGBoost and logistic regression use identical training folds. Logistic regression powers the scenario tool for transparent additive explanations. Cross-validation metrics are separate from holdout metrics.", "Model \u00b7 Scenarios": "Changing duration or account categories shows how a fixed model responds to different inputs. A hypothetical change is not evidence of a real-world outcome.", "UCI \u00b7 Labels": "German Credit contains 1,000 historical records. Class 1 means good credit and class 2 means bad credit. The score estimates class 2, not a verified probability of future default.", "UCI \u00b7 Inputs": "Loan duration is in months and credit amount is in Deutsche Mark (DM). Existing credits count loans at this bank. Checking and savings are account categories. Missing savings information shares a code with no account.", "Model \u00b7 SHAP": "Positive SHAP values raise the score and negative values lower it. Contributions are in log-odds, not percentage points. Add them to the baseline and apply the logistic function to recover the score. They describe associations, not causes.", "Model \u00b7 Evaluation": "A logistic regression uses five features. ROC AUC measures ranking. Brier score measures mean squared probability error, where lower is better. Both use a stratified holdout of 200 records.", "Model \u00b7 Limitations": "Historical data may contain bias. Excluding demographic fields cannot eliminate proxies. This demonstration has no lending threshold and must not be used for real credit decisions."};
+const hosted=false;
+function lookup(question, v){
+ const text=question.toLowerCase();
+ const keys=[
+  [/shap|contribut|why|factor|effect|feature|drivers?|influenc|impact|higher|lower|score|risk estimate/, 'Model · SHAP'],
+  [/class|label|default|good credit|bad credit|dataset/, 'UCI · Labels'],
+  [/term|duration|month|changes?|what if|scenario|compare loans/, 'Model · Scenarios'],
+  [/amount|savings?|checking|account|currency|\bdm\b|inputs?|existing credits/, 'UCI · Inputs'],
+  [/cost|matrix|penalt/, 'UCI · Cost matrix'],
+  [/bias|fair|decision|approv|limitations?|eligible|eligibility/, 'Model · Limitations'],
+  [/auc|brier|test|evaluat|accuracy|perform/, 'Model · Evaluation'],
+  [/xgboost|random forest|regression|compare models|cross.validation/, 'Model · Comparison'],
+  [/cfpb|adverse action/, 'CFPB · Historical example (2022)']
+ ];
+ const hits=keys.filter(([pattern])=>pattern.test(text)).map(([,name])=>name);
+ const sources={};
+ if(!hits.length)return {answer:'I could not match that question to the project notes. Try asking about SHAP, the loan term or the model results.',sources,generated:false};
+ const main=v.rank[0],second=v.rank[1];
+ const lead=names[main]+' has the largest absolute effect ('+sign(v.fx[main])+' log-odds), followed by '+names[second]+' ('+sign(v.fx[second])+').';
+ const summary='The Class 2 estimate is '+pct(v.score)+'. '+lead;
+ const facts=v.rank.map(k=>names[k]+' '+sign(v.fx[k])).join(', ');
+ sources['Scenario · SHAP log-odds']=facts;
+ let answer=summary;
+ let key=hits[0];
+ if(/auc|brier|test|evaluat|accuracy|perform/.test(text)){
+   key='Model · Evaluation';
+   answer='On 200 held-out records, ROC AUC was '+r.holdout.roc_auc.toFixed(3)+' and the Brier score was '+r.holdout.brier.toFixed(3)+'.';
+ }else if(/approv|decision|eligible|eligibility|reject|deny/.test(text)){
+   key='Model · Limitations';answer='This demo cannot determine loan eligibility. The score is an estimate of a historical label.';
+ }else if(/month|term|duration|what if/.test(text)){
+   key='Model · Scenarios';
+   const n=Number(text.match(/\b(\d+)\s*(?:mo\b|months?)/)?.[1]|| (current.months===72?24:72));
+   answer=n<4||n>72?'Choose a duration from 4 to 72 months.':'Keeping the other inputs fixed, the estimate is '+pct(v.score)+' at '+current.months+' months and '+pct(predict({...current,months:n}).score)+' at '+n+' months.';
+ }else if(/class|label|default/.test(text)&&!/(why|contribut|factor)/.test(text)){
+   key='UCI · Labels';answer='Class 1 means good credit and Class 2 means bad credit. This scenario has a Class 2 estimate of '+pct(v.score)+'.';
+ }else if(key!=='Model · SHAP'){answer=library[key];}
+ for(const title of [...new Set([key,...hits])].slice(0,2))sources[title]=library[title];
+ return {answer,sources,generated:false};
+}
+function generate(question,reply,box){
+ const source=`self.onmessage=async ({data})=>{
+ try {
+ const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/dist/transformers.min.js');
+ env.allowLocalModels=false;
+ env.backends.onnx.wasm.numThreads=1;
+ const pipe=await pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{device:'wasm',dtype:'q8',progress_callback:p=>{
+ if(p.status==='progress' && p.file.endsWith('.onnx') && p.progress)postMessage({progress:Math.round(p.progress)})
+ }});
+ const out=await pipe([{role:'system',content:'Answer in one short English sentence using the supplied evidence only. Never make lending decisions. If unsupported, say Unknown.'},{role:'user',content:data}],{max_new_tokens:65,do_sample:false});
+ postMessage({answer:out[0].generated_text.at(-1).content});
+ }catch(e){postMessage({error:true})}
+ }`;
+ return new Promise((resolve,reject)=>{
+ const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+ const worker=new Worker(url,{type:'module'});
+ const stop=()=>{clearTimeout(timer);worker.terminate();URL.revokeObjectURL(url);observer.disconnect()};
+ const timer=setTimeout(()=>{stop();reject()},180000);
+ const observer=new MutationObserver(()=>{if(!box.isConnected){stop();reject()}});
+ observer.observe($('details'),{childList:true});
+ worker.onerror=()=>{stop();reject()};
+ worker.onmessage=({data})=>{
+ if('progress' in data){box.textContent='Loading Qwen · '+data.progress+'%';return}
+ stop();if(data.answer)resolve(data.answer);else reject();
+ };
+ worker.postMessage('Evidence: '+reply.answer+' '+Object.values(reply.sources).join(' ')+' Question: '+question);
+ });
+}
+let question='Which feature has the largest absolute SHAP contribution?';
+function guide(d,v){
+ const api=local||hosted;
+ d.innerHTML=card('Scenario notes','<p class="space">'+names[v.rank[0]]+' is the strongest contributor for these inputs. A positive SHAP value raises the score. A negative one lowers it. These associations do not establish cause and effect.</p><p>Class 2 is the historical bad credit label. The dataset share of 30% describes the full sample.</p>')+
+ card(local?'Local Qwen':'Ask about this scenario','<form id="ask"><input class="space" id="q" aria-label="Question" required minlength="3" maxlength="400"><button class="primary space">'+(local?'Ask locally':'Ask')+'</button></form><div id="answer" aria-live="polite"></div>');
+ const box=$('answer');$('q').value=question;
+ function show(res){
+  box.replaceChildren();
+  function note(label,text){
+   const p=document.createElement('p'),b=document.createElement('b');p.className='note';b.textContent=label;p.append(b,document.createElement('br'),text);box.appendChild(p)
+  }
+  note(res.generated?'Qwen · Check against the evidence':res.label||'Project guide',res.answer);
+  if(res.evidence)note('Calculated answer',res.evidence);
+  for(const [key,text] of Object.entries(res.sources))note(key,text);
+  if(!local&&!res.generated&&Object.keys(res.sources).length){
+   const btn=document.createElement('button'),hint=document.createElement('p');
+   btn.className='space';btn.textContent='Explain with Qwen';hint.className='legend';
+   hint.textContent='Optional · about 530 MB on first use from Hugging Face and jsDelivr. Runs on this device. Use a sample scenario.';
+   box.append(btn,hint);
+   btn.onclick=async()=>{
+    btn.disabled=true;hint.textContent='Loading Qwen on this device…';
+    try{const answer=await generate(res.question,res,hint);if(box.isConnected){response={...res,generated:true,answer,evidence:res.answer};show(response)}}
+    catch{btn.disabled=false;hint.textContent='Qwen is unavailable. The calculations and sources above still work.'}
+   };
   }
  }
+ if(response)show(response);
+ $('ask').onsubmit=async e=>{
+  e.preventDefault();question=$('q').value.trim();if(question.length<3)return;
+  const btn=e.target.querySelector('button');btn.disabled=true;response=null;box.textContent='Retrieving evidence…';
+  let reply=lookup(question,v);
+  if(api){
+   try{
+    const result=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({case:current,question}),signal:AbortSignal.timeout(90000)});
+    if(!result.ok)throw Error();
+    const remote=await result.json();
+    if(remote.generated)reply=remote;
+    else if(Object.keys(remote.sources).length)reply.sources={...reply.sources,...remote.sources};
+   }catch{reply.label='Offline guide · API unreachable'}
+  }
+  if(box.isConnected){response={...reply,question};show(response)}
+  btn.disabled=false;
+ };
 }
 // Single-page PDF using the standard Helvetica fonts. Keep the stream ASCII so offsets are byte counts.
 function makePDF(){

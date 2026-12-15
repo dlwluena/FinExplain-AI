@@ -66,6 +66,27 @@ The model underestimated the Class 2 share in the younger group and overestimate
 
 [Downloadable audit data](docs/report.json) · [Evaluation code](finexplain/report.py) · [Model and feature pipeline](finexplain/model.py)
 
+## Ask the guide
+
+Try “Why is my score high?” or “What about 72 months?” The live demo matches your question to project notes and calculates the answer in your browser. It works without an account or an API key.
+
+**Explain with Qwen** is optional. The first use downloads [Qwen 2.5 0.5B](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct) and the browser runtime from Hugging Face and jsDelivr (roughly 530 MB). Generation runs on the visitor’s device. The source notes and calculated answer remain available if the model cannot load. Generated text may contain errors.
+
+<details>
+<summary>Lightweight FastAPI deployment</summary>
+
+The [Render blueprint](render.yaml) requests a free Python web service. Use a workspace without a payment method to prevent overage charges. This edition serves the same interface with keyword retrieval, scoring and audit endpoints. Questions and sample inputs go to the service when you submit the form on that host. The GitHub Pages version keeps the same operations in the browser. Use fictional data.
+
+```bash
+python3 -m venv .cloud-env
+.cloud-env/bin/python -m pip install -r requirements-cloud.txt
+.cloud-env/bin/python -m uvicorn finexplain.cloud:app
+```
+
+The full Python edition below uses MiniLM, FAISS and Ollama for local questions.
+
+</details>
+
 ## Run locally
 
 For offline use, [download the demo](https://github.com/dlwluena/FinExplain-AI/raw/refs/heads/main/docs/index.html) and open it in your browser. Predictions and PDF export run on your device. The Python setup below adds the API, Streamlit dashboard and local Qwen integration.

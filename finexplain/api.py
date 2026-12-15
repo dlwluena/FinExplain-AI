@@ -2,7 +2,8 @@ from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 from .model import Scenario, explain, train
-from .rag import CFPB, UCI, answer
+from .notes import CFPB, UCI
+from .rag import answer
 from .report import VERSION, report
 
 app = FastAPI(
