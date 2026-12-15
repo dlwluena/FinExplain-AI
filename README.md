@@ -1,32 +1,12 @@
-<div align="center">
+# FinExplain AI
 
-![FinExplain AI — Explainable credit risk analytics](docs/cover.svg)
+I built FinExplain AI to see how individual loan details affect a credit risk model’s predictions. It uses the German Credit dataset and SHAP to show which inputs move the estimate and by how much.
 
-**How much does a longer loan term change a credit score?**
+In the example below, changing only the loan term from **24 to 72 months** moves the model’s estimate for the “bad credit” label from **46.0% to 82.3%**. Checking account status has the largest effect at 24 months. At 72 months, duration takes its place.
 
-Explore a scenario, trace each feature’s contribution and check how the model performs on historical data.
+[Try the demo](https://dlwluena.github.io/FinExplain-AI/) · [View the sample report](docs/sample-report.pdf)
 
-[![Quality](https://github.com/dlwluena/FinExplain-AI/actions/workflows/quality.yml/badge.svg)](https://github.com/dlwluena/FinExplain-AI/actions/workflows/quality.yml)
-![Python](https://img.shields.io/badge/Python-3.13-16324F?style=flat-square)
-![FastAPI](https://img.shields.io/badge/API-FastAPI-087769?style=flat-square)
-![SHAP](https://img.shields.io/badge/Explanations-SHAP-C65D2E?style=flat-square)
-![Local](https://img.shields.io/badge/Local_RAG-MiniLM_+_Qwen-16324F?style=flat-square)
-
-[**Open live demo**](https://dlwluena.github.io/FinExplain-AI/) · [**Download offline studio**](https://github.com/dlwluena/FinExplain-AI/raw/refs/heads/main/docs/index.html) · [**Sample PDF**](docs/sample-report.pdf)
-
-[Data Info](#data-info) · [Walkthrough](#walkthrough) · [Results](#results) · [Run locally](#run-locally) · [Architecture](#architecture) · [API](#api)
-
-</div>
-
-![Animated tour of the scenario studio, comparison view and dark theme](docs/demo.gif)
-
-## Business problem
-
-A single score hides how sensitive a prediction is to loan terms. FinExplain AI lets an analyst pin a reference case, vary one input and see which features explain the change. A one-page PDF records the comparison and the model’s limitations.
-
-**Try it without setup.** Download [index.html](https://github.com/dlwluena/FinExplain-AI/raw/refs/heads/main/docs/index.html) and open it in your browser. Scores, SHAP effects, the sensitivity curve for all 69 terms and PDF export run on your device. The local Python edition adds retrieval and Qwen.
-
-[Light theme](docs/studio.png) · [Dark theme](docs/night.png) · [Comparison](docs/compare.png) · [Streamlit waterfall](docs/dashboard.png)
+![The 24-month and 72-month loans compared side by side](docs/compare.png)
 
 ## Data Info
 
@@ -37,30 +17,28 @@ The [UCI German Credit dataset](https://doi.org/10.24432/C5NC77) contains 1,000 
 | **Class 1** | Good credit risk | 700 | 70% | 0 |
 | **Class 2** | Bad credit risk | 300 | 30% | 1 |
 
-FinExplain AI recodes the original labels as 0 and 1 for training. The dashboard keeps the original UCI class names.
+The dashboard shows the estimated probability of Class 2 for one set of inputs. The 30% above is the share of Class 2 records in the full dataset. Neither figure tells us whether a particular borrower will miss a payment.
 
-> **How to read the score**<br>
-> A score of **46%** means the model assigns **46% to Class 2** and **54% to Class 1** for that scenario. The 30% in the table describes the entire dataset. The score does not establish the probability of missing a payment or determine loan approval.
+## Reproduce the comparison
 
-## Walkthrough
+Open the demo with its default inputs and select **Pin for comparison**. Increase the duration to 72 months. The other inputs stay fixed at 3,500 Deutsche Mark, one existing credit, a checking balance between 0 and 200 DM (excluding 200), and savings below 100 DM.
 
-1. Start with **3,500 DM**, **24 months**, one existing credit, checking code A12 and savings code A61. The model estimates **46.0%** for Class 2.
-2. Select **Pin for comparison**. Move duration to **72 months** and leave the other inputs unchanged. The estimate rises to **82.3%**.
-3. Read the waterfall. Duration now contributes about **+1.82 log-odds**. The model responds to a different set of inputs. The comparison cannot establish a causal effect.
-4. Select **Download PDF** to save both scenarios. In the local studio, open **Ask the guide** first to include the latest generated answer for the current inputs. Check the answer against the displayed evidence.
+In **Compare loans**, the contribution from duration reaches +1.82 log-odds. This describes how the model responds to a longer term. It cannot tell us what would happen if a borrower actually extended a loan.
 
-[View the 72-month scenario →](docs/comparison.png)
+Select **Download PDF** to save both scenarios. The local edition can include a generated explanation from **Ask the guide**.
 
-| Data profile | Model audit |
-|:--:|:--:|
-| [![Record counts and label shares](docs/data.png)](docs/data.png) | [![Validation scores, SHAP ranking and age diagnostics](docs/audit.png)](docs/audit.png) |
-| Explore counts and Class 2 shares across five inputs | Compare models and inspect subgroup errors |
+<details>
+<summary>Screenshots and short demo</summary>
 
-## Results
+![Walkthrough of the two scenarios and theme switch](docs/demo.gif)
 
-### Key findings
+[Light theme](docs/studio.png) · [Dark theme](docs/night.png) · [Data profile](docs/data.png) · [Model audit](docs/audit.png) · [SHAP waterfall](docs/dashboard.png)
 
-The fixed logistic regression scored **0.7793 ROC AUC** and **0.1648 Brier** on 200 held-out rows. The scenario tool uses this model for its additive log-odds explanation.
+</details>
+
+## Model results
+
+Logistic regression scored **0.7793 ROC AUC** and **0.1648 Brier** on 200 held-out rows. The scenario tool uses this model for its additive log-odds explanation.
 
 The comparison below uses out-of-fold predictions from the other **800 records**. Each model uses the same five stratified folds. Preprocessing is fitted independently inside each fold.
 
@@ -70,11 +48,13 @@ The comparison below uses out-of-fold predictions from the other **800 records**
 | Random forest | **0.7587** | 0.1742 |
 | XGBoost | 0.7539 | **0.1736** |
 
-**A finding worth investigating.** Checking account status has the largest mean absolute grouped SHAP value on the holdout. For the 79 people under 30, the average score was 35.1% while 43.0% carried the Class 2 label. For the 121 older records, those values were 27.8% and 21.5%. Age is excluded from training. Small groups, proxy features and historical bias limit conclusions about fairness.
+Checking account status has the largest mean absolute grouped SHAP value on the holdout. For the 79 people under 30, the average score was 35.1% while 43.0% carried the Class 2 label. For the 121 older records, those values were 27.8% and 21.5%. Age is excluded from training. Small groups, proxy features and historical bias limit conclusions about fairness.
 
 [Downloadable audit data](docs/report.json) · [Evaluation code](finexplain/report.py) · [Model and feature pipeline](finexplain/model.py)
 
 ## Run locally
+
+For offline use, [download the demo](https://github.com/dlwluena/FinExplain-AI/raw/refs/heads/main/docs/index.html) and open it in your browser. Predictions and PDF export run on your device. The Python setup below adds the API, Streamlit dashboard and local Qwen integration.
 
 Use Python 3.13. On Apple Silicon, install the OpenMP runtime with `brew install libomp` if missing. The initial setup downloads the UCI archive and MiniLM weights. For generated answers, start [Ollama](https://ollama.com/) and run `ollama pull qwen2.5:0.5b`. Retrieval works without generation.
 
