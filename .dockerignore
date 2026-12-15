@@ -1,0 +1,11 @@
+*
+!finexplain/
+!finexplain/*.py
+!requirements.txt
+!setup.sh
+!app.py
+!.streamlit/
+!.streamlit/config.toml
+!run.sh
+!tests/
+!tests/*.py

@@ -9,4 +9,4 @@ until curl -fs http://127.0.0.1:8000/metrics >/dev/null; do
   kill -0 "$api" || exit 1
   sleep 1
 done
-.venv/bin/python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8501 --server.headless true --browser.gatherUsageStats false
+.venv/bin/python -m streamlit run app.py --server.address "${UI_HOST:-127.0.0.1}" --server.port 8501 --server.headless true --browser.gatherUsageStats false

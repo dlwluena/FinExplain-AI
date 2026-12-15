@@ -1,0 +1,185 @@
+{
+  "version": "2.0.0",
+  "model_id": "b32206bf0ddd",
+  "dataset_sha256": "e12d9d5def6845c0622634a1cd2ab87fa470668c4298f1ec52a4e403376a435b",
+  "eda": {
+    "records": 1000,
+    "bad": 300,
+    "missing": 0,
+    "median_amount": 2319.5,
+    "groups": [
+      {
+        "feature": "months",
+        "group": "(3.999, 12.0]",
+        "count": 359,
+        "rate": 0.2116991643454039
+      },
+      {
+        "feature": "months",
+        "group": "(12.0, 18.0]",
+        "count": 187,
+        "rate": 0.2994652406417112
+      },
+      {
+        "feature": "months",
+        "group": "(18.0, 24.0]",
+        "count": 224,
+        "rate": 0.29464285714285715
+      },
+      {
+        "feature": "months",
+        "group": "(24.0, 72.0]",
+        "count": 230,
+        "rate": 0.4434782608695652
+      },
+      {
+        "feature": "amount",
+        "group": "(249.999, 1365.5]",
+        "count": 250,
+        "rate": 0.308
+      },
+      {
+        "feature": "amount",
+        "group": "(1365.5, 2319.5]",
+        "count": 250,
+        "rate": 0.248
+      },
+      {
+        "feature": "amount",
+        "group": "(2319.5, 3972.25]",
+        "count": 250,
+        "rate": 0.224
+      },
+      {
+        "feature": "amount",
+        "group": "(3972.25, 18424.0]",
+        "count": 250,
+        "rate": 0.42
+      },
+      {
+        "feature": "credits",
+        "group": "1",
+        "count": 633,
+        "rate": 0.315955766192733
+      },
+      {
+        "feature": "credits",
+        "group": "2",
+        "count": 333,
+        "rate": 0.27627627627627627
+      },
+      {
+        "feature": "credits",
+        "group": "3",
+        "count": 28,
+        "rate": 0.21428571428571427
+      },
+      {
+        "feature": "credits",
+        "group": "4",
+        "count": 6,
+        "rate": 0.3333333333333333
+      },
+      {
+        "feature": "checking",
+        "group": "A11",
+        "count": 274,
+        "rate": 0.4927007299270073
+      },
+      {
+        "feature": "checking",
+        "group": "A12",
+        "count": 269,
+        "rate": 0.3903345724907063
+      },
+      {
+        "feature": "checking",
+        "group": "A13",
+        "count": 63,
+        "rate": 0.2222222222222222
+      },
+      {
+        "feature": "checking",
+        "group": "A14",
+        "count": 394,
+        "rate": 0.116751269035533
+      },
+      {
+        "feature": "savings",
+        "group": "A61",
+        "count": 603,
+        "rate": 0.3598673300165838
+      },
+      {
+        "feature": "savings",
+        "group": "A62",
+        "count": 103,
+        "rate": 0.3300970873786408
+      },
+      {
+        "feature": "savings",
+        "group": "A63",
+        "count": 63,
+        "rate": 0.1746031746031746
+      },
+      {
+        "feature": "savings",
+        "group": "A64",
+        "count": 48,
+        "rate": 0.125
+      },
+      {
+        "feature": "savings",
+        "group": "A65",
+        "count": 183,
+        "rate": 0.17486338797814208
+      }
+    ]
+  },
+  "comparison": [
+    {
+      "model": "Logistic regression",
+      "auc": 0.7392782738095237,
+      "brier": 0.17748319200890236
+    },
+    {
+      "model": "Random forest",
+      "auc": 0.7587090773809524,
+      "brier": 0.1742217916444414
+    },
+    {
+      "model": "XGBoost",
+      "auc": 0.7539471726190476,
+      "brier": 0.17359255254268646
+    }
+  ],
+  "holdout": {
+    "train": 800,
+    "test": 200,
+    "roc_auc": 0.7792857142857142,
+    "brier": 0.16482238078932368
+  },
+  "importance": {
+    "months": 0.35034216733027934,
+    "amount": 0.037464516488845516,
+    "credits": 0.06769832945332134,
+    "checking": 0.6876897484890097,
+    "savings": 0.33382294264159074
+  },
+  "audit": [
+    {
+      "group": "Under 30",
+      "n": 79,
+      "observed": 0.43037974683544306,
+      "mean_score": 0.3510417995080229,
+      "brier": 0.20623753382639665
+    },
+    {
+      "group": "30 and over",
+      "n": 121,
+      "observed": 0.21487603305785125,
+      "mean_score": 0.2781184664424118,
+      "brier": 0.1377827354180116
+    }
+  ]
+}

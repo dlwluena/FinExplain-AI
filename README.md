@@ -1,45 +1,132 @@
+<div align="center">
+
 # FinExplain AI
 
-Explore how five loan and account features change a historical credit classification. The Streamlit dashboard calls a local FastAPI service. The project guide retrieves short, curated notes and uses Ollama to summarize them. No API key is required.
+**How much does a longer loan term change a credit score?**
+
+Explore a scenario, trace each feature’s contribution and check how the model performs on historical data.
+
+![Python](https://img.shields.io/badge/Python-3.13-16324F?style=flat-square)
+![FastAPI](https://img.shields.io/badge/API-FastAPI-087769?style=flat-square)
+![SHAP](https://img.shields.io/badge/Explanations-SHAP-C65D2E?style=flat-square)
+![Local](https://img.shields.io/badge/Local_RAG-MiniLM_+_Qwen-16324F?style=flat-square)
+
+[Walkthrough](#walkthrough) · [Results](#results) · [Run locally](#run-locally) · [Architecture](#architecture) · [API](#api)
+
+</div>
+
+![FinExplain dashboard showing a loan scenario and its SHAP waterfall](docs/dashboard.png)
+
+> **Reading the score**<br>
+> The UCI German Credit dataset labels 700 records **Class 1 (good credit)** and 300 records **Class 2 (bad credit)**. A score of 46% means the model assigns a 46% probability to the historical Class 2 label for these inputs. It does not establish the chance of missing a payment. This educational tool makes no lending decisions.
+
+## Walkthrough
+
+1. Start with **3,500 DM**, **24 months**, one existing credit, checking code A12 and savings code A61. The model estimates **46.0%** for Class 2.
+2. Select **Pin for comparison**. Move duration to **72 months** and leave the other inputs unchanged. The estimate rises to **82.3%**.
+3. Read the waterfall. Duration now contributes about **+1.82 log-odds**. The model responds to a different set of inputs. The comparison cannot establish a causal effect.
+4. Open **Ask the guide** to compare the explanation with computed values and retrieved notes.
+
+[View the 72-month scenario →](docs/comparison.png)
+
+| Data profile | Model audit |
+|:--:|:--:|
+| [![Record counts and label shares](docs/data.png)](docs/data.png) | [![Validation scores, SHAP ranking and age diagnostics](docs/audit.png)](docs/audit.png) |
+| Explore counts and Class 2 shares across five inputs | Compare models and inspect subgroup errors |
+
+## Results
+
+The fixed logistic regression scored **0.7793 ROC AUC** and **0.1648 Brier** on 200 held-out rows. The scenario tool uses this model for its additive log-odds explanation.
+
+The comparison below uses out-of-fold predictions from the other **800 records**. Each model uses the same five stratified folds. Preprocessing is fitted independently inside each fold.
+
+| Model | ROC AUC ↑ | Brier ↓ |
+|:--|--:|--:|
+| Logistic regression | 0.7393 | 0.1775 |
+| Random forest | **0.7587** | 0.1742 |
+| XGBoost | 0.7539 | **0.1736** |
+
+**A finding worth investigating.** Checking account status has the largest mean absolute grouped SHAP value on the holdout. For the 79 people under 30, the average score was 35.1% while 43.0% carried the Class 2 label. For the 121 older records, those values were 27.8% and 21.5%. Age is excluded from training. Small groups, proxy features and historical bias limit conclusions about fairness.
+
+[Downloadable audit data](docs/report.json) · [Evaluation code](finexplain/report.py) · [Model and feature pipeline](finexplain/model.py)
 
 ## Run locally
 
-Tested with Python 3.13 on Apple Silicon. Install Ollama and start the Ollama app first. Initial setup requires internet access.
+Use Python 3.13. On Apple Silicon, install the OpenMP runtime with `brew install libomp` if missing. The initial setup downloads the UCI archive and MiniLM weights. For generated answers, start [Ollama](https://ollama.com/) and run `ollama pull qwen2.5:0.5b`. Retrieval works without generation.
 
 ```bash
+git clone https://github.com/dlwluena/FinExplain-AI.git
+cd FinExplain-AI
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 bash setup.sh
-ollama pull qwen2.5:0.5b
 bash run.sh
 ```
 
-Open the [dashboard](http://127.0.0.1:8501) or [interactive API docs](http://127.0.0.1:8000/docs). Press Ctrl+C in the terminal to stop the dashboard and API. Subsequent runs only need `bash run.sh` and a running Ollama app for generation.
+Open [Streamlit](http://127.0.0.1:8501) or [FastAPI docs](http://127.0.0.1:8000/docs). Use Ctrl+C to stop the local services. On subsequent runs, start with `bash run.sh`.
 
-## Try the API
+<details>
+<summary><strong>Docker · CPU image</strong></summary>
 
 ```bash
-curl http://127.0.0.1:8000/metrics
-curl http://127.0.0.1:8000/explain -H 'Content-Type: application/json' \
-  -d '{"amount":3500,"months":24,"credits":1,"checking":"A12","savings":"A61"}'
-curl http://127.0.0.1:8000/ask -H 'Content-Type: application/json' \
-  -d '{"question":"What does a positive SHAP value mean?"}'
+docker build -t finexplain:2.0.0 .
+docker run --rm -p 127.0.0.1:8501:8501 finexplain:2.0.0
 ```
 
-See [account codes](finexplain/labels.py) for categorical inputs. Run `.venv/bin/python -m pytest -q` after setup to check validation, score reconstruction and retrieval without Ollama.
+Only the dashboard is published. The internal API looks for Ollama at `http://host.docker.internal:11434`. Set `OLLAMA_URL` to a reachable local service if your container runtime uses a different hostname. A loopback-only host service may be unreachable from Docker. Use the native setup for the simplest local generation path.
 
-## Model card
+</details>
 
-[Hans Hofmann, Statlog (German Credit Data), UCI Machine Learning Repository](https://doi.org/10.24432/C5NC77) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The loader checks the original archive checksum, selects five of 20 features from german.data and maps class 2 to 1.
+## Architecture
 
-- A stratified split with seed 42 assigns 800 rows to training and 200 to evaluation. Numeric duration, amount and existing credit count are standardized. Checking and savings codes are one-hot encoded. All preprocessing is fitted on training rows only.
-- Logistic regression trains once per API process. SHAP LinearExplainer uses training examples as background. Contributions from each account’s indicators are summed. Applying the sigmoid to the baseline plus all five contributions reconstructs the score.
-- The historical label is not a verified default outcome. No approval threshold or cost-based decision is implemented. A single holdout cannot establish generalization, calibration or fairness. Proxy bias may persist. Never use this demo to make lending decisions.
+```mermaid
+flowchart LR
+    UI[Streamlit] --> API[FastAPI]
+    UCI[UCI German Credit] --> Prep[Training split]
+    Prep --> LR[Logistic regression]
+    Prep --> CV[Five-fold comparison]
+    API --> LR
+    API --> CV
+    LR --> X[Grouped SHAP]
+    X --> Context[Computed scenario]
+    Notes[Curated notes] --> Search[MiniLM + FAISS]
+    API --> Search
+    Search --> Context
+    Context --> Q[Local Qwen]
+```
 
-## Local retrieval
+**Prediction.** The loader verifies the archive’s SHA-256 checksum and extracts five of 20 inputs. Amount, duration and existing credits are standardized. Checking and savings categories use one-hot encoding. Add grouped SHAP values to the baseline and apply the sigmoid to recover the score.
 
-The first question loads all-MiniLM-L6-v2 on CPU. FAISS searches normalized vectors for the two nearest passages in [the project notes](finexplain/rag.py). A heuristic similarity cutoff filters weak matches. Qwen receives the question and the retrieved text only. Check its answer against the displayed excerpts. Generation can be inaccurate and the notes are limited to this project. If Ollama is offline, the excerpts remain available.
+**Retrieval.** FAISS searches short English project notes using normalized MiniLM embeddings. Up to two passages above a similarity cutoff of 0.22 accompany the question. A supplied scenario adds server-computed effects. Qwen can make mistakes. Check the displayed evidence. The corpus includes summaries from the [UCI dataset](https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data) and a [historical CFPB example](https://www.consumerfinance.gov/compliance/circulars/circular-2022-03-adverse-action-notification-requirements-in-connection-with-credit-decisions-based-on-complex-algorithms/).
 
-## Reference run
+## API
 
-With the Apple Silicon environment recorded in `requirements-lock.txt`, the 200-row test set yielded ROC AUC **0.7793** and Brier score **0.1648**. The five tests passed. To reproduce the exact package versions on the same platform, install from the lock file in place of requirements.txt.
+| Method | Endpoint | Output |
+|---|---|---|
+| POST | `/explain` | Class 2 estimate, baseline and five SHAP contributions |
+| POST | `/ask` | Answer, evidence, source links and generation status |
+| GET | `/metrics` | Holdout ROC AUC, Brier and split sizes |
+| GET | `/report` | Model ID, data profile, benchmarks and age diagnostics |
+
+```bash
+curl http://127.0.0.1:8000/explain -H 'Content-Type: application/json' \
+  -d '{"amount":3500,"months":24,"credits":1,"checking":"A12","savings":"A61"}'
+```
+
+<details>
+<summary><strong>Reproducibility and delivery</strong></summary>
+
+The reference run uses seed 42 and [Apple Silicon package versions](requirements-lock.txt). The API trains in memory and reports a fingerprint of the model coefficients, numeric scaling, feature order, version and dataset checksum.
+
+```bash
+.venv/bin/python -m pytest -q
+.venv/bin/python -m finexplain.report
+```
+
+The [quality workflow](.github/workflows/quality.yml) builds a CPU image, tests the API and publishes the audit as a workflow artifact. Version tags beginning with v also package the image for download. No cloud inference service is required.
+
+</details>
+
+---
+
+**Data credit** · Hans Hofmann, [Statlog (German Credit Data)](https://doi.org/10.24432/C5NC77), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The project selects five features, recodes the target and publishes aggregate analysis. DM denotes Deutsche Mark.
