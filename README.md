@@ -12,7 +12,7 @@ Explore a scenario, trace each feature’s contribution and check how the model 
 ![SHAP](https://img.shields.io/badge/Explanations-SHAP-C65D2E?style=flat-square)
 ![Local](https://img.shields.io/badge/Local_RAG-MiniLM_+_Qwen-16324F?style=flat-square)
 
-[**Download offline studio**](https://github.com/dlwluena/FinExplain-AI/raw/refs/heads/main/docs/index.html) · [**Sample PDF**](docs/sample-report.pdf)
+[**Open live demo**](https://dlwluena.github.io/FinExplain-AI/) · [**Download offline studio**](https://github.com/dlwluena/FinExplain-AI/raw/refs/heads/main/docs/index.html) · [**Sample PDF**](docs/sample-report.pdf)
 
 [Data Info](#data-info) · [Walkthrough](#walkthrough) · [Results](#results) · [Run locally](#run-locally) · [Architecture](#architecture) · [API](#api)
 
